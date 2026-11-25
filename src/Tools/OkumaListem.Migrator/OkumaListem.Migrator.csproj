@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="dbup-postgresql" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- db/migrations altındaki tüm .sql dosyaları dosya adıyla gömülür; DbUp bunları ada göre sıralı çalıştırır. -->
+    <EmbeddedResource Include="../../../db/migrations/*.sql" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/OkumaListem.Shared/OkumaListem.Shared.csproj" />
+  </ItemGroup>
+</Project>

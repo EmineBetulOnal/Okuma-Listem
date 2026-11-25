@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/OkumaListem.Shared/OkumaListem.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/OkumaListem.Gateway/OkumaListem.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Identity/OkumaListem.Identity.csproj" />
+    <Project Path="src/Services/Catalog/OkumaListem.Catalog.csproj" />
+    <Project Path="src/Services/Reading/OkumaListem.Reading.csproj" />
+    <Project Path="src/Services/Social/OkumaListem.Social.csproj" />
+  </Folder>
+  <Folder Name="/src/Workers/">
+    <Project Path="src/Workers/OkumaListem.Worker/OkumaListem.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Tools/">
+    <Project Path="src/Tools/OkumaListem.Migrator/OkumaListem.Migrator.csproj" />
+  </Folder>
+</Solution>

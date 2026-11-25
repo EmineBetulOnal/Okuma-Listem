@@ -1,0 +1,89 @@
+# Lokal geliştirme ortamı. Depo kök dizininden:
+#   docker compose -f deploy/docker-compose.yml up --build
+# Arayüz: http://localhost:3000 · Gateway: http://localhost:8080 · RabbitMQ UI: http://localhost:15672
+
+name: okuma-listem
+
+x-dotnet-service: &dotnet-service
+  environment:
+    ASPNETCORE_ENVIRONMENT: Development
+    ConnectionStrings__OkumaListem: Host=postgres;Port=5432;Database=okuma_listem;Username=okuma;Password=okuma;Gss Encryption Mode=Disable
+    ConnectionStrings__RabbitMq: amqp://okuma:okuma@rabbitmq:5672
+  depends_on:
+    migrator:
+      condition: service_completed_successfully
+    rabbitmq:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: okuma_listem
+      POSTGRES_USER: okuma
+      POSTGRES_PASSWORD: okuma
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U okuma -d okuma_listem"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: okuma
+      RABBITMQ_DEFAULT_PASS: okuma
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 10
+
+  migrator:
+    build: { context: .., dockerfile: src/Tools/OkumaListem.Migrator/Dockerfile }
+    environment:
+      ConnectionStrings__OkumaListem: Host=postgres;Port=5432;Database=okuma_listem;Username=okuma;Password=okuma;Gss Encryption Mode=Disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  identity:
+    <<: *dotnet-service
+    build: { context: .., dockerfile: src/Services/Identity/Dockerfile }
+
+  catalog:
+    <<: *dotnet-service
+    build: { context: .., dockerfile: src/Services/Catalog/Dockerfile }
+
+  reading:
+    <<: *dotnet-service
+    build: { context: .., dockerfile: src/Services/Reading/Dockerfile }
+
+  social:
+    <<: *dotnet-service
+    build: { context: .., dockerfile: src/Services/Social/Dockerfile }
+
+  worker:
+    <<: *dotnet-service
+    build: { context: .., dockerfile: src/Workers/OkumaListem.Worker/Dockerfile }
+
+  gateway:
+    build: { context: .., dockerfile: src/Gateway/OkumaListem.Gateway/Dockerfile }
+    environment:
+      ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8080
+      ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog:8080
+      ReverseProxy__Clusters__reading__Destinations__d1__Address: http://reading:8080
+      ReverseProxy__Clusters__social__Destinations__d1__Address: http://social:8080
+    ports: ["8080:8080"]
+    depends_on: [identity, catalog, reading, social]
+    restart: unless-stopped
+
+  frontend:
+    build: { context: ../frontend }
+    ports: ["3000:80"]
+    depends_on: [gateway]
+
+volumes:
+  pgdata:

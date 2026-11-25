@@ -1,0 +1,24 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #1f2328;
+  background: #f6f5f2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.sidebar { background: #2d3a3a; color: #fff; display: flex; flex-direction: column; padding: 1rem; gap: 1rem; }
+.logo { font-size: 1.25rem; margin: 0 0 0.5rem; }
+.sidebar nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.nav-link { color: #d8e0e0; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; }
+.nav-link:hover { background: #3c4d4d; }
+.nav-link.active { background: #4f6b6b; color: #fff; }
+.sidebar-alt { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; }
+.icerik { padding: 2rem; }
+.not { color: #6b6f76; }
+
+.giris { min-height: 100vh; display: grid; place-items: center; }
+.kart { background: #fff; padding: 2rem; border-radius: 8px; display: flex; flex-direction: column; gap: 1rem; width: 320px; box-shadow: 0 1px 4px #0002; }
+.kart label { display: flex; flex-direction: column; gap: 0.25rem; }
+input, select, button { font: inherit; padding: 0.5rem; }
+button { cursor: pointer; }
