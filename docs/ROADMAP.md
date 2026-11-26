@@ -117,6 +117,7 @@ Mevcut bir migration dosyası düzenlenmez; değişiklik her zaman yeni dosyayla
 - Merge yöntemi: *squash merge*; branch merge sonrası silinir.
 - `db/` altındaki değişiklikler için PR açıklamasına çalıştırılan migration ve örnek sorgu eklenir.
 - Son rapor (`docs/`) ortak yazılır; herkes kendi issue'larının bölümünü yazar.
+- Veritabanı issue'larının kavramsal (ER) ve ilişkisel diyagramları `docs/diyagramlar/` altında, Mermaid ile tutulur (ör. [#2 kullanıcı ve roller](diyagramlar/kullanici-ve-roller.md)).
 
 ---
 
