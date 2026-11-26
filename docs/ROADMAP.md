@@ -72,7 +72,7 @@ Mevcut bir migration dosyası düzenlenmez; değişiklik her zaman yeni dosyayla
 
 | # | Issue | Branch | Kapsam |
 |---|---|---|---|
-| 6 | Katalog tabloları | `db/6-katalog-semasi` | `Yazar`, `Yayinevi`, `Kitap`, `Tur`, `Kitap_Yazar`, `Kitap_Tur` DDL + UNIQUE/NOT NULL + FK kuralları (SET NULL / RESTRICT / ON UPDATE CASCADE) |
+| 6 | Katalog tabloları | `db/6-katalog-semasi` | `Yazar`, `Yayinevi`, `Kitap`, `Tur`, `Kitap_Yazar`, `Kitap_Tur` DDL + UNIQUE/NOT NULL + FK kuralları (SET NULL / RESTRICT / ON UPDATE CASCADE); `tur` oluşturulduktan sonra `kullanici_ilgi.tur_id` FK'sinin eklenmesi (bkz. `V001`) |
 | 7 | Sentetik veri üreticisi | `db/7-seed-verisi` | Katalog + kullanıcılar + takip/ilgi + **250.000+ `Okuma_Durumu`** satırı, review'lar, listeler; tek komutla yükleme |
 | 8 | İndeksler ve performans analizi | `db/8-indeks-analizi` | Rapordaki 6 indeks; indeksli/indekssiz `EXPLAIN ANALYZE` karşılaştırması (`db/analysis/`) |
 | 9 | Katalog servisi | `feature/9-catalog` | Başlık/yazar/tür arama + filtre + sayfalama, kitap detayı ("şu an okuyanlar" dahil), admin katalog CRUD; Kitap Ara, Kitap Detayı, Katalog Yönetimi sayfaları |

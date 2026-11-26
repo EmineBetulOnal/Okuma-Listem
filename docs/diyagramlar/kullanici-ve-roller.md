@@ -141,7 +141,7 @@ erDiagram
 | `Okuyucu` | `profil_gizli` `NOT NULL DEFAULT false` (gizli profilin rafları ve istatistikleri yalnızca sahibine görünür) |
 | `Okuma_Hedefi` | PK `(kullanici_id, yil)` → yılda tek hedef; `hedef_kitap`, `hedef_sayfa` ayrı ayrı `CHECK (> 0)`; `CHECK (hedef_kitap IS NOT NULL OR hedef_sayfa IS NOT NULL)` → boş hedef olamaz. İlerleme saklanmaz, `Okuma_Durumu`'ndan (#11) hesaplanır; sayfa ilerlemesi için `Kitap.sayfa_sayisi` (#6) gerekir |
 | `Takip` | `CHECK (takip_eden_id <> takip_edilen_id)` — kendini takip edemez; PK aynı çiftin tekrarını engeller |
-| `Okuyucu` / `Yonetici` | Ayrıklık DDL'de doğrudan ifade edilemez; ya trigger ile ya da uygulamada (kayıt/rol atama tek transaction) sağlanır |
+| `Okuyucu` / `Yonetici` | Ayrıklık ve tam katılım tablo kısıtıyla ifade edilemez; trigger ile sağlanır. Ayrıklık anında kontrol edilir; tam katılım `COMMIT` anında (ertelenmiş constraint trigger), bu yüzden `Kullanici` ve alt sınıf satırı aynı transaction'da eklenir. Rol değişimi: aynı transaction'da önce eski alt sınıf satırı silinir, sonra yenisi eklenir |
 | `Kullanici.son_giris` | Her başarılı girişte güncellenir (#3); "en aktif okurlar" raporu (#10) ve yönetici kullanıcı araması için |
 | Silme | Kullanıcı silinince alt tablo satırı, takip ve ilgi kayıtları `CASCADE` ile silinir |
 
