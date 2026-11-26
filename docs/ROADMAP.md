@@ -124,9 +124,68 @@ Mevcut bir migration dosyası düzenlenmez; değişiklik her zaman yeni dosyayla
 
 ### Kurulum
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Node.js 22](https://nodejs.org/)
+| Araç | Zorunlu mu? | Ne için gerekli? | Kurulum (PowerShell) |
+|---|---|---|---|
+| [Git](https://git-scm.com/) | **Zorunlu** | Depoyu klonlamak, branch açmak, commit/push | `winget install --id Git.Git -e` |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | **Zorunlu** | PostgreSQL, RabbitMQ ve tüm sistemi çalıştırmak. Derleme dahil her şey container içinde yapılabilir. | `winget install --id Docker.DockerDesktop -e` |
+| [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | Önerilir | C# servisleri üzerinde çalışırken editörde IntelliSense/hata gösterimi/debug ve `dotnet run` ile saniyeler içinde yeniden başlatma. Yoksa her değişiklikte Docker imajı yeniden derlenir (birkaç dakika). | `winget install --id Microsoft.DotNet.SDK.10 -e` |
+| [Node.js 22](https://nodejs.org/) | Önerilir | Frontend üzerinde çalışırken `npm run dev` ile anında yenileme ve editör desteği. CI ve Docker imajı da Node 22 kullanır. | `winget install --id OpenJS.NodeJS.22 -e` |
+| Editör: [VS Code](https://code.visualstudio.com/) (+ *C# Dev Kit* eklentisi) veya Visual Studio 2026 / Rider | Önerilir | Kod yazma ve debug | `winget install --id Microsoft.VisualStudioCode -e` |
+
+Kurulumdan sonra **yeni bir terminal açıp** kontrol edin:
+
+```powershell
+git --version; docker --version; dotnet --version; node --version
+```
+
+Beklenen: `dotnet` 10.0.x, `node` v22.x. Docker Desktop ilk açılışta WSL 2 kurulumunu isteyebilir; isterse kabul edip bilgisayarı yeniden başlatın.
+
+### Kullanılan sürümler (herkes aynısını kullanır)
+
+Aşağıdaki tablo bilgi amaçlıdır; **asıl kaynak sağ sütundaki dosyadır**. Sürüm değiştirmek gerekirse yalnızca o dosya değiştirilir ve PR açıklamasında belirtilir, ardından bu tablo güncellenir.
+
+**Geliştirici araçları**
+
+| Araç | Sürüm | Nerede sabitlendi |
+|---|---|---|
+| .NET SDK | 10.0.x (en az 10.0.100) | `global.json` |
+| Node.js | 22.x | `frontend/package.json` (`engines`), `frontend/.nvmrc` |
+| npm | Node 22 ile gelen | — |
+| Docker Desktop | güncel sürüm (Compose v2 dahil) | — |
+| Git | güncel sürüm | — |
+
+**Container imajları**
+
+| İmaj | Sürüm | Nerede |
+|---|---|---|
+| PostgreSQL | `postgres:16-alpine` | `deploy/docker-compose.yml` |
+| RabbitMQ | `rabbitmq:3.13-management-alpine` | `deploy/docker-compose.yml` |
+| .NET derleme / çalışma | `dotnet/sdk:10.0`, `dotnet/aspnet:10.0`, `dotnet/runtime:10.0` | servis Dockerfile'ları |
+| Frontend derleme / sunum | `node:22-alpine`, `nginx:1.27-alpine` | `frontend/Dockerfile` |
+
+**Backend paketleri (NuGet)**
+
+| Paket | Sürüm | Ne için |
+|---|---|---|
+| Npgsql | 10.0.4 | PostgreSQL bağlantısı |
+| Dapper | 2.1.66 | SQL sorgu sonuçlarını nesnelere eşleme |
+| Microsoft.AspNetCore.OpenApi | 10.0.15 | OpenAPI/Swagger belgesi |
+| Yarp.ReverseProxy | 2.3.0 | API gateway |
+| dbup-postgresql | 7.0.1 | Migration çalıştırıcı |
+
+Tüm NuGet sürümleri tek bir dosyada tutulur: `Directory.Packages.props`. Bir projeye paket eklerken `.csproj` dosyasına **sürümsüz** `<PackageReference Include="..." />` yazılır, sürüm bu dosyaya eklenir.
+
+**Frontend paketleri (npm)**
+
+| Paket | Sürüm |
+|---|---|
+| react, react-dom | 19.3.1 |
+| react-router-dom | 7.18.7 |
+| vite | 7.3.8 |
+| @vitejs/plugin-react | 5.2.0 |
+| typescript | 5.9.3 |
+
+Kesin sürümler `frontend/package-lock.json` dosyasındadır. Bu yüzden paket kurarken `npm install` yerine **`npm ci`** kullanın: lock dosyasındaki sürümleri birebir kurar. Yeni paket eklendiğinde güncellenen `package-lock.json` da commit'lenir.
 
 ### Tüm sistemi çalıştırma
 
@@ -158,7 +217,7 @@ Swagger/OpenAPI belgesi Development ortamında `/openapi/v1.json` adresindedir.
 Frontend'i canlı yenilemeyle çalıştırmak için (istekler `localhost:8080` gateway'ine yönlenir):
 
 ```powershell
-cd frontend; npm install; npm run dev
+cd frontend; npm ci; npm run dev
 ```
 
 ### Veritabanı
