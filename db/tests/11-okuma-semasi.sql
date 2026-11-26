@@ -11,6 +11,8 @@
 -- (yalnızca kitap_id + baslik) #6 merge olunca gerekirse güncellenmeli.
 
 \set QUIET on
+-- Sorgu sonuçları gizlenir; test sonuçları NOTICE olarak (stderr) görünür.
+\o /dev/null
 BEGIN;
 
 -- ---------------------------------------------------------------------------
@@ -220,5 +222,6 @@ SELECT pg_temp.hata_bekle('rol_okuyucu: yardımcı fonksiyonu doğrudan çağır
 
 RESET ROLE;
 
+\o
 \echo 'Tüm #11 testleri geçti.'
 ROLLBACK;
