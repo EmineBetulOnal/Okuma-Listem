@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
 import { menuler } from './menu'
@@ -5,6 +6,17 @@ import Layout from './layout/Layout'
 import GirisSayfasi from './pages/GirisSayfasi'
 import YapimAsamasinda from './pages/YapimAsamasinda'
 import KitapDetay from './pages/KitapDetay'
+import Kutuphanem from './pages/okuma/Kutuphanem'
+import Reviewlarim from './pages/okuma/Reviewlarim'
+import Listelerim from './pages/okuma/Listelerim'
+import ListeDetay from './pages/okuma/ListeDetay'
+
+// Hazır olan menü sayfaları. Burada olmayan menü öğeleri "yapım aşamasında" sayfasını gösterir.
+const sayfalar: Record<string, ReactElement> = {
+  '/kutuphanem': <Kutuphanem />,
+  '/reviewlarim': <Reviewlarim />,
+  '/listelerim': <Listelerim />,
+}
 
 export default function App() {
   const { kullanici } = useAuth()
@@ -23,9 +35,14 @@ export default function App() {
     <Routes>
       <Route element={<Layout menu={menu} />}>
         {menu.map((m) => (
-          <Route key={m.yol} path={m.yol} element={<YapimAsamasinda baslik={m.baslik} sorumlu={m.sorumlu} />} />
+          <Route
+            key={m.yol}
+            path={m.yol}
+            element={sayfalar[m.yol] ?? <YapimAsamasinda baslik={m.baslik} sorumlu={m.sorumlu} />}
+          />
         ))}
         <Route path="/kitap/:id" element={<KitapDetay />} />
+        {kullanici.rol === 'okuyucu' && <Route path="/listelerim/:id" element={<ListeDetay />} />}
         <Route path="*" element={<Navigate to={menu[0].yol} replace />} />
       </Route>
     </Routes>
