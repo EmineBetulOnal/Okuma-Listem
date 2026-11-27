@@ -8,6 +8,8 @@ DapperAyarlari.Uygula();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddOkumaDefaults();
+// Olaylar (#15): transaction içinde olay kutusuna yazılır, aktarıcı RabbitMQ'ya yayınlar.
+builder.AddOkumaOlaylari();
 // Transaction senaryoları (#13). Hata noktası production'da boştur; testler kendi enjektörünü verir.
 builder.Services.AddSingleton<IHataNoktasi>(HataNoktasiYok.Ornek);
 builder.Services.AddSingleton<OkumaIslemleri>();

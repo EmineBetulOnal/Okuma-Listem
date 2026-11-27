@@ -2,6 +2,7 @@ using System.Data.Common;
 using Dapper;
 using Npgsql;
 using OkumaListem.Shared;
+using OkumaListem.Shared.Olaylar;
 
 namespace OkumaListem.Reading.Islemler;
 
@@ -16,22 +17,96 @@ public sealed record ReviewSilSonucu(int KitapId, int SilinenBegeni, decimal? Or
 public sealed record ListeyeEkleSonucu(int Sira, bool RafaEklendi);
 
 /// <summary>
-/// Rapordaki üç transaction senaryosu (#13). Her biri tek bir BEGIN … COMMIT içinde çalışır:
+/// Okuma verisini değiştiren tüm işlemler. Her biri tek bir BEGIN … COMMIT içinde çalışır:
 /// bir adım başarısız olursa (DB hatası, <see cref="IslemHatasi"/> veya başka bir exception)
 /// COMMIT'e ulaşılmaz, transaction dispose edilirken ROLLBACK olur ve veritabanında
-/// hiçbir değişiklik kalmaz. Bu davranış tests/OkumaListem.Reading.Tests'te her adıma
-/// hata enjekte edilerek gösterilir.
+/// hiçbir değişiklik kalmaz. Rapordaki üç senaryo (#13) tests/OkumaListem.Reading.Tests'te
+/// her adıma hata enjekte edilerek gösterilir.
 ///
 /// Kitap.ortalama_puan, review INSERT/UPDATE/DELETE'inde trigger ile (V202) aynı
 /// transaction içinde yeniden hesaplanır; ROLLBACK onu da geri alır.
+///
+/// Olaylar (#15): her değişiklik, aynı transaction içinde olay kutusuna (V205) yazılır.
+/// ROLLBACK olursa olay da oluşmaz; COMMIT olursa OutboxAktarici RabbitMQ'ya yayınlar.
 /// </summary>
 public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
 {
+    // -------------------------------------------------------------------------
+    // Raf (Kütüphanem, #12)
+    // -------------------------------------------------------------------------
+
+    /// <summary>Rafa ekle veya durumu değiştir (upsert). Durum değiştiyse reading.status.changed.</summary>
+    public async Task RafaKoyAsync(int me, int kitapId, string durum, DateOnly? baslama, DateOnly? bitis,
+                                   CancellationToken ct = default)
+    {
+        var (conn, tx) = await db.BeginAsync(ct);
+        await using (conn) await using (tx)
+        {
+            var eski = await EskiDurumAsync(conn, tx, me, kitapId);
+
+            // Tarih kuralları (ck_okuma_durumu_* kısıtlarıyla uyumlu):
+            //  * TBR: iki tarih de boşalır.
+            //  * baslama: verilen > mevcut > (okunuyor ise) bugün.
+            //  * bitis: yalnızca bitirildi/DNF'de dolu; verilen > (zaten bitmişse) mevcut > bugün.
+            await conn.ExecuteAsync(
+                """
+                INSERT INTO okuma_durumu AS od (kullanici_id, kitap_id, durum, baslama_tarihi, bitis_tarihi)
+                VALUES (@me, @kitapId, @durum,
+                        CASE WHEN @durum = 'TBR' THEN NULL
+                             ELSE COALESCE(@baslama::date, CASE WHEN @durum = 'okunuyor' THEN current_date END) END,
+                        CASE WHEN @durum IN ('bitirildi', 'DNF') THEN COALESCE(@bitis::date, current_date) END)
+                ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET
+                    durum          = EXCLUDED.durum,
+                    baslama_tarihi = CASE WHEN EXCLUDED.durum = 'TBR' THEN NULL
+                                          ELSE COALESCE(@baslama::date, od.baslama_tarihi, EXCLUDED.baslama_tarihi) END,
+                    bitis_tarihi   = CASE WHEN EXCLUDED.durum IN ('bitirildi', 'DNF')
+                                          THEN COALESCE(@bitis::date,
+                                                        CASE WHEN od.durum IN ('bitirildi', 'DNF') THEN od.bitis_tarihi END,
+                                                        current_date) END
+                """, new { me, kitapId, durum, baslama, bitis }, tx);
+
+            if (eski != durum)
+                await OlayKutusu.EkleAsync(conn, tx, new OkumaDurumuDegisti(me, kitapId, eski, durum));
+            await tx.CommitAsync(ct);
+        }
+    }
+
+    /// <summary>Raftan çıkar. reading.status.changed (YeniDurum = null).</summary>
+    public async Task RaftanCikarAsync(int me, int kitapId, CancellationToken ct = default)
+    {
+        var (conn, tx) = await db.BeginAsync(ct);
+        await using (conn) await using (tx)
+        {
+            var eski = await conn.ExecuteScalarAsync<string?>(
+                           "DELETE FROM okuma_durumu WHERE kullanici_id = @me AND kitap_id = @kitapId RETURNING durum",
+                           new { me, kitapId }, tx)
+                       ?? throw new IslemHatasi(StatusCodes.Status404NotFound, "Kitap rafında değil.");
+            await OlayKutusu.EkleAsync(conn, tx, new OkumaDurumuDegisti(me, kitapId, eski, null));
+            await tx.CommitAsync(ct);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Review yaz / düzenle (#12)
+    // -------------------------------------------------------------------------
+
+    /// <summary>Review yaz veya düzenle. reading.review.created / reading.review.updated.</summary>
+    public async Task ReviewKaydetAsync(int me, int kitapId, short puan, string? metin, CancellationToken ct = default)
+    {
+        var (conn, tx) = await db.BeginAsync(ct);
+        await using (conn) await using (tx)
+        {
+            await ReviewUpsertAsync(conn, tx, me, kitapId, puan, metin);
+            await tx.CommitAsync(ct);
+        }
+    }
+
     // -------------------------------------------------------------------------
     // 1. Kitabı bitir ve değerlendir
     //    BEGIN
     //      okuma_durumu → 'bitirildi' (yoksa eklenir)
     //      review INSERT (varsa UPDATE)       ── trigger: kitap.ortalama_puan
+    //      olay_kutusu: status.changed + review.created/updated
     //    COMMIT
     // -------------------------------------------------------------------------
     public async Task<BitirSonucu> BitirVeDegerlendirAsync(
@@ -43,6 +118,8 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
             if (await conn.ExecuteScalarAsync<int?>(
                     "SELECT 1 FROM kitap WHERE kitap_id = @kitapId", new { kitapId }, tx) is null)
                 throw new IslemHatasi(StatusCodes.Status404NotFound, "Kitap bulunamadı.");
+
+            var eskiDurum = await EskiDurumAsync(conn, tx, me, kitapId);
 
             // Başlama tarihi korunur. Bitiş: verilen > (zaten bitmişse) mevcut > bugün.
             // Bitiş < başlama ise ck_okuma_durumu_tarih_sira hata verir → ROLLBACK.
@@ -58,12 +135,9 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
                 """, new { me, kitapId, bitis = bitisTarihi }, tx);
             await hata.AdimAsync(Adimlar.Raf, conn, tx, ct);
 
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO review (kullanici_id, kitap_id, puan, metin)
-                VALUES (@me, @kitapId, @puan, @metin)
-                ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET puan = EXCLUDED.puan, metin = EXCLUDED.metin
-                """, new { me, kitapId, puan, metin }, tx);
+            await ReviewUpsertAsync(conn, tx, me, kitapId, puan, metin);
+            if (eskiDurum != "bitirildi")
+                await OlayKutusu.EkleAsync(conn, tx, new OkumaDurumuDegisti(me, kitapId, eskiDurum, "bitirildi"));
             await hata.AdimAsync(Adimlar.Review, conn, tx, ct);
 
             var ortalama = await OrtalamaAsync(conn, tx, kitapId);
@@ -80,26 +154,31 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
     //      review satırını kilitle
     //      review_begeni DELETE
     //      review DELETE                      ── trigger: kitap.ortalama_puan
+    //      olay_kutusu: review.deleted
     //    COMMIT
     // Beğeniler FK'deki CASCADE'e bırakılmadan açıkça silinir: senaryonun adımları görünür olur.
     // -------------------------------------------------------------------------
     public Task<ReviewSilSonucu> KendiReviewunuSilAsync(int me, int kitapId, CancellationToken ct = default) =>
         ReviewSilAsync(
-            "SELECT review_id, kitap_id FROM review WHERE kullanici_id = @me AND kitap_id = @kitapId FOR UPDATE",
-            new { me, kitapId }, ct);
+            """
+            SELECT review_id, kullanici_id, kitap_id, puan FROM review
+             WHERE kullanici_id = @me AND kitap_id = @kitapId FOR UPDATE
+            """,
+            new { me, kitapId }, silenYonetici: null, ct);
 
-    public Task<ReviewSilSonucu> ModerasyonlaSilAsync(int reviewId, CancellationToken ct = default) =>
+    public Task<ReviewSilSonucu> ModerasyonlaSilAsync(int reviewId, int? yoneticiId = null, CancellationToken ct = default) =>
         ReviewSilAsync(
-            "SELECT review_id, kitap_id FROM review WHERE review_id = @reviewId FOR UPDATE",
-            new { reviewId }, ct);
+            "SELECT review_id, kullanici_id, kitap_id, puan FROM review WHERE review_id = @reviewId FOR UPDATE",
+            new { reviewId }, yoneticiId, ct);
 
-    private async Task<ReviewSilSonucu> ReviewSilAsync(string bulSql, object bulParam, CancellationToken ct)
+    private async Task<ReviewSilSonucu> ReviewSilAsync(string bulSql, object bulParam, int? silenYonetici, CancellationToken ct)
     {
         var (conn, tx) = await db.BeginAsync(ct);
         await using (conn) await using (tx)
         {
             // Kilit: silme sürerken aynı review'a beğeni eklenemez / review düzenlenemez.
-            var bulunan = (await conn.QueryAsync<(int ReviewId, int KitapId)>(bulSql, bulParam, tx)).ToList();
+            var bulunan = (await conn.QueryAsync<(int ReviewId, int KullaniciId, int KitapId, short Puan)>(
+                bulSql, bulParam, tx)).ToList();
             if (bulunan.Count == 0)
                 throw new IslemHatasi(StatusCodes.Status404NotFound, "Review bulunamadı.");
             var r = bulunan[0];
@@ -109,6 +188,7 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
             await hata.AdimAsync(Adimlar.Begeniler, conn, tx, ct);
 
             await conn.ExecuteAsync("DELETE FROM review WHERE review_id = @id", new { id = r.ReviewId }, tx);
+            await OlayKutusu.EkleAsync(conn, tx, new ReviewSilindi(r.ReviewId, r.KullaniciId, r.KitapId, r.Puan, silenYonetici));
             await hata.AdimAsync(Adimlar.Review, conn, tx, ct);
 
             var ortalama = await OrtalamaAsync(conn, tx, r.KitapId);
@@ -125,7 +205,7 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
     //      okuma_listesi satırını kilitle (sahibi mi?)
     //      liste_kitap: sira >= @sira olanları bir kaydır
     //      liste_kitap INSERT
-    //      okuma_durumu: kitap rafta yoksa 'TBR' INSERT
+    //      okuma_durumu: kitap rafta yoksa 'TBR' INSERT (+ olay_kutusu: status.changed)
     //    COMMIT
     // -------------------------------------------------------------------------
     /// <param name="sira">1'den başlar. Verilmezse veya liste uzunluğunu aşarsa sona eklenir.</param>
@@ -172,11 +252,43 @@ public sealed class OkumaIslemleri(Db db, IHataNoktasi hata)
                 INSERT INTO okuma_durumu (kullanici_id, kitap_id, durum) VALUES (@me, @kitapId, 'TBR')
                 ON CONFLICT (kullanici_id, kitap_id) DO NOTHING
                 """, new { me, kitapId }, tx) == 1;
+            if (rafaEklendi)
+                await OlayKutusu.EkleAsync(conn, tx, new OkumaDurumuDegisti(me, kitapId, null, "TBR"));
             await hata.AdimAsync(Adimlar.Tbr, conn, tx, ct);
 
             await tx.CommitAsync(ct);
             return new ListeyeEkleSonucu(yeniSira, rafaEklendi);
         }
+    }
+
+    // -------------------------------------------------------------------------
+
+    /// <summary>Mevcut raf durumu (satır kilitlenir); rafta değilse null.</summary>
+    private static Task<string?> EskiDurumAsync(NpgsqlConnection conn, DbTransaction tx, int me, int kitapId) =>
+        conn.ExecuteScalarAsync<string?>(
+            "SELECT durum FROM okuma_durumu WHERE kullanici_id = @me AND kitap_id = @kitapId FOR UPDATE",
+            new { me, kitapId }, tx);
+
+    /// <summary>Review INSERT / UPDATE + ilgili olay (aynı transaction).</summary>
+    private static async Task ReviewUpsertAsync(NpgsqlConnection conn, DbTransaction tx, int me, int kitapId,
+                                                short puan, string? metin)
+    {
+        var eski = (await conn.QueryAsync<(int ReviewId, short Puan)>(
+            "SELECT review_id, puan FROM review WHERE kullanici_id = @me AND kitap_id = @kitapId FOR UPDATE",
+            new { me, kitapId }, tx)).ToList();
+
+        var reviewId = await conn.ExecuteScalarAsync<int>(
+            """
+            INSERT INTO review (kullanici_id, kitap_id, puan, metin)
+            VALUES (@me, @kitapId, @puan, @metin)
+            ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET puan = EXCLUDED.puan, metin = EXCLUDED.metin
+            RETURNING review_id
+            """, new { me, kitapId, puan, metin }, tx);
+
+        IOlay olay = eski.Count == 0
+            ? new ReviewOlusturuldu(reviewId, me, kitapId, puan)
+            : new ReviewGuncellendi(reviewId, me, kitapId, eski[0].Puan, puan);
+        await OlayKutusu.EkleAsync(conn, tx, olay);
     }
 
     private static Task<decimal?> OrtalamaAsync(NpgsqlConnection conn, DbTransaction tx, int kitapId) =>

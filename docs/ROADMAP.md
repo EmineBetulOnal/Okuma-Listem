@@ -175,7 +175,8 @@ Aşağıdaki tablo bilgi amaçlıdır; **asıl kaynak sağ sütundaki dosyadır*
 | dbup-postgresql | 7.0.1 | Migration çalıştırıcı |
 | xunit.v3 · xunit.runner.visualstudio | 4.0.3 · 4.0.1 | Testler (#13) |
 | Microsoft.NET.Test.Sdk | 18.12.0 | Test çalıştırıcı altyapısı |
-| Testcontainers.PostgreSql | 4.17.0 | Testler için geçici PostgreSQL container'ı |
+| Testcontainers.PostgreSql · Testcontainers.RabbitMq | 4.17.0 | Testler için geçici PostgreSQL / RabbitMQ container'ı |
+| RabbitMQ.Client | 7.3.0 | Olay yayınlama ve tüketme (#15) |
 
 Tüm NuGet sürümleri tek bir dosyada tutulur: `Directory.Packages.props`. Bir projeye paket eklerken `.csproj` dosyasına **sürümsüz** `<PackageReference Include="..." />` yazılır, sürüm bu dosyaya eklenir.
 
@@ -244,6 +245,7 @@ docker run --rm -v "${PWD}:/src" -v //var/run/docker.sock:/var/run/docker.sock `
   mcr.microsoft.com/dotnet/sdk:10.0 dotnet test --solution OkumaListem.slnx
 ```
 
-Var olan bir PostgreSQL sunucusu kullanmak için `OKUMA_TEST_POSTGRES` ortam değişkenine bağlantı dizesi verilir (ör. `Host=localhost;Username=okuma;Password=okuma`). Testler o sunucuda geçici bir veritabanı açar ve sonunda siler.
+Var olan bir PostgreSQL sunucusu kullanmak için `OKUMA_TEST_POSTGRES` ortam değişkenine bağlantı dizesi verilir (ör. `Host=localhost;Username=okuma;Password=okuma`). Testler o sunucuda geçici bir veritabanı açar ve sonunda siler. RabbitMQ için de aynısı `OKUMA_TEST_RABBITMQ` ile yapılır (ör. `amqp://okuma:okuma@localhost:5672`). Bu durumda o broker'a bağlı başka bir worker çalışmamalıdır, yoksa test mesajlarını o kapar.
 
 Transaction senaryoları ve ROLLBACK testleri: [`docs/transaction-senaryolari.md`](transaction-senaryolari.md).
+Olaylar, outbox ve worker: [`docs/olaylar.md`](olaylar.md).

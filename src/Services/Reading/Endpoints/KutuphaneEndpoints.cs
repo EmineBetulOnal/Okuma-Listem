@@ -1,4 +1,5 @@
 using Dapper;
+using OkumaListem.Reading.Islemler;
 using OkumaListem.Shared;
 
 namespace OkumaListem.Reading.Endpoints;
@@ -74,49 +75,27 @@ public static class KutuphaneEndpoints
             return kayit is null ? RaftaYok() : Results.Ok(kayit);
         });
 
-        // Rafa ekle veya durumu değiştir (upsert).
-        g.MapPut("/{kitapId:int}", async (int kitapId, RafIstegi istek, HttpContext http, Db db, CancellationToken ct) =>
+        // Rafa ekle veya durumu değiştir (upsert). Durum değiştiyse reading.status.changed (#15).
+        g.MapPut("/{kitapId:int}", async (int kitapId, RafIstegi istek, HttpContext http, OkumaIslemleri islem,
+                                          Db db, CancellationToken ct) =>
         {
             if (!Durumlar.Contains(istek.Durum))
                 return GecersizDurum();
 
             var me = http.OkuyucuId();
-            await using var conn = await db.OpenAsync(ct);
-            // Tarih kuralları (ck_okuma_durumu_* kısıtlarıyla uyumlu):
-            //  * TBR: iki tarih de boşalır.
-            //  * baslama: verilen > mevcut > (okunuyor ise) bugün.
-            //  * bitis: yalnızca bitirildi/DNF'de dolu; verilen > (zaten bitmişse) mevcut > bugün.
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO okuma_durumu AS od (kullanici_id, kitap_id, durum, baslama_tarihi, bitis_tarihi)
-                VALUES (@me, @kitapId, @durum,
-                        CASE WHEN @durum = 'TBR' THEN NULL
-                             ELSE COALESCE(@baslama::date, CASE WHEN @durum = 'okunuyor' THEN current_date END) END,
-                        CASE WHEN @durum IN ('bitirildi', 'DNF') THEN COALESCE(@bitis::date, current_date) END)
-                ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET
-                    durum          = EXCLUDED.durum,
-                    baslama_tarihi = CASE WHEN EXCLUDED.durum = 'TBR' THEN NULL
-                                          ELSE COALESCE(@baslama::date, od.baslama_tarihi, EXCLUDED.baslama_tarihi) END,
-                    bitis_tarihi   = CASE WHEN EXCLUDED.durum IN ('bitirildi', 'DNF')
-                                          THEN COALESCE(@bitis::date,
-                                                        CASE WHEN od.durum IN ('bitirildi', 'DNF') THEN od.bitis_tarihi END,
-                                                        current_date) END
-                """,
-                new { me, kitapId, durum = istek.Durum, baslama = istek.BaslamaTarihi, bitis = istek.BitisTarihi });
+            await islem.RafaKoyAsync(me, kitapId, istek.Durum, istek.BaslamaTarihi, istek.BitisTarihi, ct);
 
+            await using var conn = await db.OpenAsync(ct);
             var kayit = await conn.QuerySingleAsync<RafKaydi>(
                 RafSelect + " WHERE od.kullanici_id = @me AND od.kitap_id = @kitapId", new { me, kitapId });
             return Results.Ok(kayit);
         });
 
         // Raftan çıkar.
-        g.MapDelete("/{kitapId:int}", async (int kitapId, HttpContext http, Db db, CancellationToken ct) =>
+        g.MapDelete("/{kitapId:int}", async (int kitapId, HttpContext http, OkumaIslemleri islem, CancellationToken ct) =>
         {
-            await using var conn = await db.OpenAsync(ct);
-            var silinen = await conn.ExecuteAsync(
-                "DELETE FROM okuma_durumu WHERE kullanici_id = @me AND kitap_id = @kitapId",
-                new { me = http.OkuyucuId(), kitapId });
-            return silinen == 0 ? RaftaYok() : Results.NoContent();
+            await islem.RaftanCikarAsync(http.OkuyucuId(), kitapId, ct);
+            return Results.NoContent();
         });
 
         return api;

@@ -10,12 +10,15 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Services/Reading/OkumaListem.Reading.csproj" />
+    <!-- Olay hattı testleri (#15): reading → olay kutusu → RabbitMQ → worker → Oneri_MV -->
+    <ProjectReference Include="../../src/Workers/OkumaListem.Worker/OkumaListem.Worker.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Sql/*.sql" CopyToOutputDirectory="PreserveNewest" />

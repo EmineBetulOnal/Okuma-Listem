@@ -62,8 +62,8 @@ public static class ModerasyonEndpoints
         });
 
         // Review sil: beğeniler + review + ortalama_puan tek transaction'da (bkz. OkumaIslemleri).
-        g.MapDelete("/{reviewId:int}", async (int reviewId, OkumaIslemleri islem, CancellationToken ct) =>
-            Results.Ok(await islem.ModerasyonlaSilAsync(reviewId, ct)));
+        g.MapDelete("/{reviewId:int}", async (int reviewId, HttpContext http, OkumaIslemleri islem, CancellationToken ct) =>
+            Results.Ok(await islem.ModerasyonlaSilAsync(reviewId, http.YoneticiId(), ct)));
 
         return api;
     }

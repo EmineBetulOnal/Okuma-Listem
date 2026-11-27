@@ -84,20 +84,16 @@ public static class ReviewEndpoints
             return review is null ? ReviewYok() : Results.Ok(review);
         });
 
-        // Review yaz veya düzenle (okuyucu başına kitap başına bir review).
-        kitap.MapPut("/review", async (int kitapId, ReviewIstegi istek, HttpContext http, Db db, CancellationToken ct) =>
+        // Review yaz veya düzenle (okuyucu başına kitap başına bir review). reading.review.created/updated (#15).
+        kitap.MapPut("/review", async (int kitapId, ReviewIstegi istek, HttpContext http, OkumaIslemleri islem,
+                                       Db db, CancellationToken ct) =>
         {
             if (Dogrula(istek.Puan, istek.Metin, out var metin) is { } hata) return hata;
 
             var me = http.OkuyucuId();
-            await using var conn = await db.OpenAsync(ct);
-            await conn.ExecuteAsync(
-                """
-                INSERT INTO review (kullanici_id, kitap_id, puan, metin)
-                VALUES (@me, @kitapId, @puan, @metin)
-                ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET puan = EXCLUDED.puan, metin = EXCLUDED.metin
-                """, new { me, kitapId, puan = istek.Puan, metin });
+            await islem.ReviewKaydetAsync(me, kitapId, istek.Puan, metin, ct);
 
+            await using var conn = await db.OpenAsync(ct);
             return Results.Ok(await conn.QuerySingleAsync<ReviewDto>(
                 ReviewSelect + " WHERE r.kullanici_id = @me AND r.kitap_id = @kitapId", new { me, kitapId }));
         });

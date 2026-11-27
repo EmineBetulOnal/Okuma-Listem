@@ -172,6 +172,18 @@ public sealed class VeritabaniFixture : IAsyncLifetime
         return await conn.ExecuteScalarAsync<T>(sql, param) ?? default!;
     }
 
+    /// <summary>Kullanıcıyla ilgili olay kutusu kayıtları (tür, JSON), yazılma sırasıyla.</summary>
+    public async Task<(string Tur, string Veri)[]> OlaylarAsync(int kullaniciId)
+    {
+        await using var conn = await DataSource.OpenConnectionAsync();
+        return (await conn.QueryAsync<(string, string)>(
+            """
+            SELECT tur, veri::text FROM olay_kutusu
+             WHERE (veri->>'kullaniciId')::int = @kullaniciId
+             ORDER BY olusturma_tarihi
+            """, new { kullaniciId })).ToArray();
+    }
+
     public async Task<int[]> ListeSirasiAsync(int listeId)
     {
         await using var conn = await DataSource.OpenConnectionAsync();
@@ -181,7 +193,8 @@ public sealed class VeritabaniFixture : IAsyncLifetime
 
     /// <summary>
     /// Senaryoların dokunduğu tüm tabloların (bütün satırlar, bütün sütunlar) JSON görüntüsü.
-    /// ROLLBACK testlerinde öncesi ve sonrası birebir aynı olmalıdır.
+    /// ROLLBACK testlerinde öncesi ve sonrası birebir aynı olmalıdır. olay_kutusu da dahildir:
+    /// geri alınan bir değişikliğin olayı da kalmamalı (#15).
     /// </summary>
     public Task<string> AnlikGoruntuAsync() => TekAsync<string>(
         """
@@ -191,13 +204,14 @@ public sealed class VeritabaniFixture : IAsyncLifetime
             'review',        (SELECT json_agg(t ORDER BY review_id)               FROM review t),
             'review_begeni', (SELECT json_agg(t ORDER BY kullanici_id, review_id) FROM review_begeni t),
             'okuma_listesi', (SELECT json_agg(t ORDER BY liste_id)                FROM okuma_listesi t),
-            'liste_kitap',   (SELECT json_agg(t ORDER BY liste_id, kitap_id)      FROM liste_kitap t)
+            'liste_kitap',   (SELECT json_agg(t ORDER BY liste_id, kitap_id)      FROM liste_kitap t),
+            'olay_kutusu',   (SELECT json_agg(t ORDER BY olay_id)                 FROM olay_kutusu t)
         )::text
         """);
 }
 
 [CollectionDefinition(Ad)]
-public sealed class VeritabaniKoleksiyonu : ICollectionFixture<VeritabaniFixture>
+public sealed class VeritabaniKoleksiyonu : ICollectionFixture<VeritabaniFixture>, ICollectionFixture<RabbitFixture>
 {
     public const string Ad = "veritabani";
 }
