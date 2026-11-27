@@ -110,6 +110,24 @@ export const listedenCikar = (listeId: number, kitapId: number) =>
 export const listeyiSirala = (listeId: number, kitapIdler: number[]) =>
   api<void>(`/reading/listeler/${listeId}/sira`, json('PUT', { kitapIdler }))
 
+// --- Öneriler (#14) -----------------------------------------------------------
+export type Oneri = {
+  kitapId: number
+  baslik: string
+  skor: number
+  onerenOkurSayisi: number
+  ortalamaPuan: number | null
+}
+export type OneriYaniti = {
+  kaynak: 'mv' | 'canli'
+  yenilenmeTarihi: string | null
+  ilgiTuruVar: boolean
+  oneriler: Oneri[]
+}
+// canli=true: materialized view yerine view'dan anlık hesaplanır (en son okumalar dahil).
+export const onerilerim = (canli = false, limit = 20) =>
+  api<OneriYaniti>(`/reading/onerilerim?limit=${limit}${canli ? '&canli=true' : ''}`)
+
 // --- Biçimlendirme ------------------------------------------------------------
 export const tarih = (s: string | null) => (s ? new Date(s).toLocaleDateString('tr-TR') : '—')
 export const yildiz = (puan: number) => '★'.repeat(puan) + '☆'.repeat(5 - puan)

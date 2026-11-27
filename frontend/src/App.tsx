@@ -11,12 +11,14 @@ import Reviewlarim from './pages/okuma/Reviewlarim'
 import Listelerim from './pages/okuma/Listelerim'
 import ListeDetay from './pages/okuma/ListeDetay'
 import Moderasyon from './pages/yonetim/Moderasyon'
+import Onerilerim from './pages/okuma/Onerilerim'
 
 // Hazır olan menü sayfaları. Burada olmayan menü öğeleri "yapım aşamasında" sayfasını gösterir.
 const sayfalar: Record<string, ReactElement> = {
   '/kutuphanem': <Kutuphanem />,
   '/reviewlarim': <Reviewlarim />,
   '/listelerim': <Listelerim />,
+  '/onerilerim': <Onerilerim />,
   '/yonetim/moderasyon': <Moderasyon />,
 }
 

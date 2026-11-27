@@ -154,6 +154,12 @@ public sealed class VeritabaniFixture : IAsyncLifetime
         return id;
     }
 
+    public Task IlgiAsync(int okur, params int[] turler) => CalistirAsync(
+        "INSERT INTO kullanici_ilgi (kullanici_id, tur_id) SELECT @okur, unnest(@turler::int[])", new { okur, turler });
+
+    public Task ReviewAsync(int okur, int kitap, short puan) => CalistirAsync(
+        "INSERT INTO review (kullanici_id, kitap_id, puan) VALUES (@okur, @kitap, @puan)", new { okur, kitap, puan });
+
     public async Task CalistirAsync(string sql, object? param = null)
     {
         await using var conn = await DataSource.OpenConnectionAsync();

@@ -30,9 +30,11 @@ var okuyucu = api.MapGroup("").AddEndpointFilter(Oturum.Filtre);
 okuyucu.MapKutuphane();
 okuyucu.MapReviewlar();
 okuyucu.MapListeler();
+okuyucu.MapOneriler();
 
 // Yönetici uç noktaları: Review Moderasyonu (#13).
 var yonetici = api.MapGroup("").AddEndpointFilter(Oturum.YoneticiFiltre);
 yonetici.MapModerasyon();
+yonetici.MapOneriYonetimi();
 
 app.Run();
