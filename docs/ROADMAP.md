@@ -249,3 +249,4 @@ Var olan bir PostgreSQL sunucusu kullanmak için `OKUMA_TEST_POSTGRES` ortam de�
 
 Transaction senaryoları ve ROLLBACK testleri: [`docs/transaction-senaryolari.md`](transaction-senaryolari.md).
 Olaylar, outbox ve worker: [`docs/olaylar.md`](olaylar.md).
+Okuma modülünün (#11–#15) tamamı, merge sırası ve ekip için notlar: [`docs/OKUMA-MODULU-REHBERI.md`](OKUMA-MODULU-REHBERI.md).
