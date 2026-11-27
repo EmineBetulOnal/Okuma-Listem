@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   durumEtiketi,
@@ -12,14 +12,17 @@ import {
   type Durum,
   type RafKaydi,
 } from '../../api/reading'
+import BitirVeDegerlendir from '../../components/BitirVeDegerlendir'
 
 // Kütüphanem (#12): raflar, rafa göre filtre, durum değiştirme.
 // Kitaplar rafa kitap detay sayfasından eklenir (RafDurumu bileşeni).
+// "Bitirdim": rafı bitirildi yapar ve review'u kaydeder, tek transaction'da (#13).
 export default function Kutuphanem() {
   const [filtre, setFiltre] = useState<Durum | undefined>(undefined)
   const [kayitlar, setKayitlar] = useState<RafKaydi[] | null>(null)
   const [ozet, setOzet] = useState<Record<Durum, number> | null>(null)
   const [hata, setHata] = useState<string | null>(null)
+  const [bitirilen, setBitirilen] = useState<number | null>(null)
 
   const yukle = useCallback(() => {
     setHata(null)
@@ -89,7 +92,8 @@ export default function Kutuphanem() {
           </thead>
           <tbody>
             {kayitlar.map((k) => (
-              <tr key={k.kitapId}>
+              <Fragment key={k.kitapId}>
+              <tr>
                 <td>
                   <Link to={`/kitap/${k.kitapId}`}>{k.baslik}</Link>
                 </td>
@@ -107,11 +111,33 @@ export default function Kutuphanem() {
                 <td className="yildiz">{k.benimPuanim ? yildiz(k.benimPuanim) : '—'}</td>
                 <td>{k.ortalamaPuan?.toFixed(2) ?? '—'}</td>
                 <td>
+                  <div className="satir">
+                  {k.durum !== 'bitirildi' && (
+                    <button className="ikincil" onClick={() => setBitirilen(bitirilen === k.kitapId ? null : k.kitapId)}>
+                      Bitirdim…
+                    </button>
+                  )}
                   <button className="ikincil tehlike" onClick={() => cikar(k)}>
                     Çıkar
                   </button>
+                  </div>
                 </td>
               </tr>
+              {bitirilen === k.kitapId && (
+                <tr>
+                  <td colSpan={7}>
+                    <BitirVeDegerlendir
+                      kitapId={k.kitapId}
+                      bitti={() => {
+                        setBitirilen(null)
+                        yukle()
+                      }}
+                      iptal={() => setBitirilen(null)}
+                    />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>

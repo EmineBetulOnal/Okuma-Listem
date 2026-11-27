@@ -26,7 +26,7 @@ public static class KutuphaneEndpoints
     /// <param name="BitisTarihi">Verilmezse: bitirildi/DNF'ye geçişte bugün. Diğer durumlarda her zaman boşaltılır.</param>
     public sealed record RafIstegi(string Durum, DateOnly? BaslamaTarihi, DateOnly? BitisTarihi);
 
-    private const string RafSelect =
+    internal const string RafSelect =
         """
         SELECT od.kitap_id, k.baslik, od.durum, od.baslama_tarihi, od.bitis_tarihi,
                od.eklenme_tarihi, od.guncelleme_tarihi, r.puan AS benim_puanim, k.ortalama_puan

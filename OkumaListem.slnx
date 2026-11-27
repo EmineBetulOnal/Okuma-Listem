@@ -17,4 +17,7 @@
   <Folder Name="/src/Tools/">
     <Project Path="src/Tools/OkumaListem.Migrator/OkumaListem.Migrator.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OkumaListem.Reading.Tests/OkumaListem.Reading.Tests.csproj" />
+  </Folder>
 </Solution>

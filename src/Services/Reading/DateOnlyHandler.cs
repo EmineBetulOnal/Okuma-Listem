@@ -3,6 +3,17 @@ using Dapper;
 
 namespace OkumaListem.Reading;
 
+/// <summary>Servisin Dapper ayarları; Program.cs ve testler aynı ayarla çalışır.</summary>
+public static class DapperAyarlari
+{
+    public static void Uygula()
+    {
+        // SQL sütunları (kitap_id) C# özelliklerine (KitapId) eşlenir.
+        DefaultTypeMap.MatchNamesWithUnderscores = true;
+        SqlMapper.AddTypeHandler(new DateOnlyHandler());
+    }
+}
+
 /// <summary>
 /// Dapper DateOnly'yi parametre olarak tanımaz; Npgsql tanır (PostgreSQL "date").
 /// Bu handler değeri Npgsql'e olduğu gibi geçirir. Diğer servisler de date sütunu kullanırsa

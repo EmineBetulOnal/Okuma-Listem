@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Dapper;
 using Npgsql;
+using OkumaListem.Reading.Islemler;
 using OkumaListem.Shared;
 
 namespace OkumaListem.Reading.Endpoints;
@@ -34,7 +35,8 @@ public static class ListeEndpoints
 
     public sealed record ListeDetay(ListeOzet Liste, IEnumerable<ListeKitabi> Kitaplar);
     public sealed record ListeIstegi(string Ad, string? Aciklama, bool Gizli);
-    public sealed record KitapEkleIstegi(int KitapId);
+    /// <param name="Sira">1'den başlar; verilmezse sona eklenir. Arkasındaki kitaplar bir sıra kayar.</param>
+    public sealed record KitapEkleIstegi(int KitapId, int? Sira);
     public sealed record SiraIstegi(int[] KitapIdler);
 
     private const string OzetSelect =
@@ -142,30 +144,10 @@ public static class ListeEndpoints
             return silinen == 0 ? ListeYok() : Results.NoContent();
         });
 
-        // Kitabı listenin sonuna ekle. Liste satırı kilitlenir ki aynı anda iki ekleme aynı sırayı almasın.
-        liste.MapPost("/kitaplar", async (int listeId, KitapEkleIstegi istek, HttpContext http, Db db, CancellationToken ct) =>
-        {
-            var (conn, tx) = await db.BeginAsync(ct);
-            await using (conn) await using (tx)
-            {
-                if (!await KilitleAsync(conn, tx, listeId, http.OkuyucuId())) return ListeYok();
-                try
-                {
-                    await conn.ExecuteAsync(
-                        """
-                        INSERT INTO liste_kitap (liste_id, kitap_id, sira)
-                        VALUES (@listeId, @kitapId,
-                                (SELECT COALESCE(max(sira), 0) + 1 FROM liste_kitap WHERE liste_id = @listeId))
-                        """, new { listeId, istek.KitapId }, tx);
-                }
-                catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
-                {
-                    return Results.Problem(title: "Kitap zaten bu listede.", statusCode: StatusCodes.Status409Conflict);
-                }
-                await tx.CommitAsync(ct);
-            }
-            return Results.NoContent();
-        });
+        // Kitabı listeye ekle: sıraları kaydır + Liste_Kitap INSERT + rafta yoksa TBR, tek transaction'da (#13).
+        liste.MapPost("/kitaplar", async (int listeId, KitapEkleIstegi istek, HttpContext http, OkumaIslemleri islem,
+                                          CancellationToken ct) =>
+            Results.Ok(await islem.ListeyeEkleAsync(http.OkuyucuId(), listeId, istek.KitapId, istek.Sira, ct)));
 
         // Kitabı listeden çıkar; arkasındaki kitaplar bir sıra yukarı kayar (boşluk kalmaz).
         liste.MapDelete("/kitaplar/{kitapId:int}", async (int listeId, int kitapId, HttpContext http, Db db, CancellationToken ct) =>

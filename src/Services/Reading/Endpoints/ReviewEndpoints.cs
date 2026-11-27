@@ -1,9 +1,13 @@
 using Dapper;
+using OkumaListem.Reading.Islemler;
 using OkumaListem.Shared;
 
 namespace OkumaListem.Reading.Endpoints;
 
-/// <summary>Review yaz / düzenle / sil ve beğeni. Kitap.ortalama_puan trigger ile güncellenir (V202).</summary>
+/// <summary>
+/// Review yaz / düzenle / sil, beğeni ve "bitir ve değerlendir". Kitap.ortalama_puan trigger ile güncellenir (V202).
+/// Silme ve bitir-değerlendir transaction senaryolarıdır (#13, bkz. <see cref="OkumaIslemleri"/>).
+/// </summary>
 public static class ReviewEndpoints
 {
     public const int MetinUzunlugu = 5000;
@@ -26,7 +30,11 @@ public static class ReviewEndpoints
     public sealed record ReviewIstegi(short Puan, string? Metin);
     public sealed record BegeniDurumu(int BegeniSayisi, bool BenBegendim);
 
-    private const string ReviewSelect =
+    /// <param name="BitisTarihi">Verilmezse bugün (kitap zaten bitirilmişse mevcut tarih korunur).</param>
+    public sealed record BitirIstegi(short Puan, string? Metin, DateOnly? BitisTarihi);
+    public sealed record BitirYaniti(KutuphaneEndpoints.RafKaydi Raf, ReviewDto Review);
+
+    internal const string ReviewSelect =
         """
         SELECT r.review_id, r.kitap_id, k.baslik, u.kullanici_adi, r.puan, r.metin,
                r.olusturma_tarihi, r.guncelleme_tarihi,
@@ -79,12 +87,7 @@ public static class ReviewEndpoints
         // Review yaz veya düzenle (okuyucu başına kitap başına bir review).
         kitap.MapPut("/review", async (int kitapId, ReviewIstegi istek, HttpContext http, Db db, CancellationToken ct) =>
         {
-            if (istek.Puan is < 1 or > 5)
-                return Results.Problem(title: "Puan 1 ile 5 arasında olmalı.", statusCode: StatusCodes.Status400BadRequest);
-            var metin = string.IsNullOrWhiteSpace(istek.Metin) ? null : istek.Metin.Trim();
-            if (metin?.Length > MetinUzunlugu)
-                return Results.Problem(title: $"Review en fazla {MetinUzunlugu} karakter olabilir.",
-                                       statusCode: StatusCodes.Status400BadRequest);
+            if (Dogrula(istek.Puan, istek.Metin, out var metin) is { } hata) return hata;
 
             var me = http.OkuyucuId();
             await using var conn = await db.OpenAsync(ct);
@@ -99,14 +102,28 @@ public static class ReviewEndpoints
                 ReviewSelect + " WHERE r.kullanici_id = @me AND r.kitap_id = @kitapId", new { me, kitapId }));
         });
 
-        // Kendi review'unu sil (beğenileri CASCADE ile gider). Moderasyon silmesi #13'te.
-        kitap.MapDelete("/review", async (int kitapId, HttpContext http, Db db, CancellationToken ct) =>
+        // Kendi review'unu sil: beğeniler + review + ortalama_puan tek transaction'da (#13).
+        kitap.MapDelete("/review", async (int kitapId, HttpContext http, OkumaIslemleri islem, CancellationToken ct) =>
         {
+            await islem.KendiReviewunuSilAsync(http.OkuyucuId(), kitapId, ct);
+            return Results.NoContent();
+        });
+
+        // Kitabı bitir ve değerlendir: raf → 'bitirildi' + review + ortalama_puan tek transaction'da (#13).
+        kitap.MapPost("/bitir", async (int kitapId, BitirIstegi istek, HttpContext http, OkumaIslemleri islem,
+                                       Db db, CancellationToken ct) =>
+        {
+            if (Dogrula(istek.Puan, istek.Metin, out var metin) is { } hata) return hata;
+
+            var me = http.OkuyucuId();
+            await islem.BitirVeDegerlendirAsync(me, kitapId, istek.Puan, metin, istek.BitisTarihi, ct);
+
             await using var conn = await db.OpenAsync(ct);
-            var silinen = await conn.ExecuteAsync(
-                "DELETE FROM review WHERE kullanici_id = @me AND kitap_id = @kitapId",
-                new { me = http.OkuyucuId(), kitapId });
-            return silinen == 0 ? ReviewYok() : Results.NoContent();
+            var raf = await conn.QuerySingleAsync<KutuphaneEndpoints.RafKaydi>(
+                KutuphaneEndpoints.RafSelect + " WHERE od.kullanici_id = @me AND od.kitap_id = @kitapId", new { me, kitapId });
+            var review = await conn.QuerySingleAsync<ReviewDto>(
+                ReviewSelect + " WHERE r.kullanici_id = @me AND r.kitap_id = @kitapId", new { me, kitapId });
+            return Results.Ok(new BitirYaniti(raf, review));
         });
 
         // Beğen / beğeniyi kaldır. İkisi de idempotent; güncel beğeni sayısını döner.
@@ -139,6 +156,18 @@ public static class ReviewEndpoints
         return Results.Ok(new BegeniDurumu(sayi, begen));
     }
 
-    private static IResult ReviewYok() =>
+    /// <summary>Puan 1–5, metin en fazla <see cref="MetinUzunlugu"/> karakter. Boş metin NULL olur.</summary>
+    internal static IResult? Dogrula(short puan, string? metin, out string? temizMetin)
+    {
+        temizMetin = string.IsNullOrWhiteSpace(metin) ? null : metin.Trim();
+        if (puan is < 1 or > 5)
+            return Results.Problem(title: "Puan 1 ile 5 arasında olmalı.", statusCode: StatusCodes.Status400BadRequest);
+        if (temizMetin?.Length > MetinUzunlugu)
+            return Results.Problem(title: $"Review en fazla {MetinUzunlugu} karakter olabilir.",
+                                   statusCode: StatusCodes.Status400BadRequest);
+        return null;
+    }
+
+    internal static IResult ReviewYok() =>
         Results.Problem(title: "Review bulunamadı.", statusCode: StatusCodes.Status404NotFound);
 }

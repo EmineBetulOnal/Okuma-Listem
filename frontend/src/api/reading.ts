@@ -79,6 +79,12 @@ export const benimReviewum = (kitapId: number) => api<Review>(`/reading/kitaplar
 export const reviewKaydet = (kitapId: number, puan: number, metin: string | null) =>
   api<Review>(`/reading/kitaplar/${kitapId}/review`, json('PUT', { puan, metin }))
 export const reviewSil = (kitapId: number) => api<void>(`/reading/kitaplar/${kitapId}/review`, json('DELETE'))
+// Kitabı bitir ve değerlendir (#13): raf → bitirildi + review + ortalama puan tek transaction'da.
+export const bitirVeDegerlendir = (kitapId: number, puan: number, metin: string | null, bitisTarihi?: string) =>
+  api<{ raf: RafKaydi; review: Review }>(
+    `/reading/kitaplar/${kitapId}/bitir`,
+    json('POST', { puan, metin, bitisTarihi: bitisTarihi || null }),
+  )
 export const begen = (reviewId: number, begeniyor: boolean) =>
   api<{ begeniSayisi: number; benBegendim: boolean }>(
     `/reading/reviewlar/${reviewId}/begeni`,
@@ -93,8 +99,12 @@ export const liste = (listeId: number) =>
 export const listeGuncelle = (listeId: number, istek: ListeIstegi) =>
   api<ListeOzet>(`/reading/listeler/${listeId}`, json('PUT', istek))
 export const listeSil = (listeId: number) => api<void>(`/reading/listeler/${listeId}`, json('DELETE'))
-export const listeyeEkle = (listeId: number, kitapId: number) =>
-  api<void>(`/reading/listeler/${listeId}/kitaplar`, json('POST', { kitapId }))
+// sira verilmezse sona eklenir. Kitap rafta yoksa "Okunacak" (TBR) olarak rafa da eklenir (#13).
+export const listeyeEkle = (listeId: number, kitapId: number, sira?: number) =>
+  api<{ sira: number; rafaEklendi: boolean }>(
+    `/reading/listeler/${listeId}/kitaplar`,
+    json('POST', { kitapId, sira: sira ?? null }),
+  )
 export const listedenCikar = (listeId: number, kitapId: number) =>
   api<void>(`/reading/listeler/${listeId}/kitaplar/${kitapId}`, json('DELETE'))
 export const listeyiSirala = (listeId: number, kitapIdler: number[]) =>

@@ -1,14 +1,16 @@
 using Dapper;
 using OkumaListem.Reading;
 using OkumaListem.Reading.Endpoints;
+using OkumaListem.Reading.Islemler;
 using OkumaListem.Shared;
 
-// SQL sütunları (kitap_id) C# özelliklerine (KitapId) eşlenir.
-DefaultTypeMap.MatchNamesWithUnderscores = true;
-SqlMapper.AddTypeHandler(new DateOnlyHandler());
+DapperAyarlari.Uygula();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddOkumaDefaults();
+// Transaction senaryoları (#13). Hata noktası production'da boştur; testler kendi enjektörünü verir.
+builder.Services.AddSingleton<IHataNoktasi>(HataNoktasiYok.Ornek);
+builder.Services.AddSingleton<OkumaIslemleri>();
 
 var app = builder.Build();
 app.MapOkumaDefaults();
@@ -28,5 +30,9 @@ var okuyucu = api.MapGroup("").AddEndpointFilter(Oturum.Filtre);
 okuyucu.MapKutuphane();
 okuyucu.MapReviewlar();
 okuyucu.MapListeler();
+
+// Yönetici uç noktaları: Review Moderasyonu (#13).
+var yonetici = api.MapGroup("").AddEndpointFilter(Oturum.YoneticiFiltre);
+yonetici.MapModerasyon();
 
 app.Run();
