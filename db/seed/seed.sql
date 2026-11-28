@@ -262,7 +262,7 @@ SELECT p.kullanici_id, y.yil,
 -- ===========================================================================
 -- 3. Okuma_Durumu (raf)
 -- ===========================================================================
--- Okur başına kitap sayısı aktifliğe bağlı (3..~180). Seçimlerin %60'ı okurun ilgi türlerinden,
+-- Okur başına kitap sayısı aktifliğe ve üyelik süresine bağlı (yeni üye az, eski ve aktif üye çok kitap). Seçimlerin %60'ı okurun ilgi türlerinden,
 -- kalanı tüm katalogdan; ikisinde de popüler kitaplar (küçük id) daha sık seçilir.
 
 CREATE TEMP TABLE tur_kitap ON COMMIT DROP AS
@@ -278,14 +278,17 @@ SELECT DISTINCT p.kullanici_id, p.kayit,
   FROM okur_profil p
  CROSS JOIN LATERAL (SELECT g, random() r1, random() r2, random() r3
                        FROM generate_series(1, 3 + floor(p.aktiflik * (SELECT okuma FROM ayar)::float
-                                                         / (SELECT okur FROM ayar) * 3.3)::int) g) x
+                                                         / (SELECT okur FROM ayar) * 7.6
+                                                         -- üyelik süresiyle orantılı (3 yıl = 1)
+                                                         * greatest(0.05, extract(epoch FROM now() - p.kayit)
+                                                                          / extract(epoch FROM interval '3 years')))::int) g) x
   LEFT JOIN tur_kitap tk ON tk.tur_id = p.ilgiler[1 + floor(x.r2 * cardinality(p.ilgiler))::int];
 
 INSERT INTO okuma_durumu (kullanici_id, kitap_id, durum, baslama_tarihi, bitis_tarihi, eklenme_tarihi, guncelleme_tarihi)
-SELECT s.kullanici_id, s.kitap_id, d.durum, t.baslama, t.bitis, d.eklenme,
+SELECT s.kullanici_id, s.kitap_id, f.durum, t.baslama, f.bitis, d.eklenme,
        -- Son durum değişikliği: bitiş > başlama > rafa ekleme; rafa eklemeden önce olamaz.
        greatest(d.eklenme,
-                least(now(), coalesce(t.bitis + make_interval(hours => (8 + floor(random() * 14))::int),
+                least(now(), coalesce(f.bitis + make_interval(hours => (8 + floor(random() * 14))::int),
                                       t.baslama + make_interval(hours => (8 + floor(random() * 14))::int),
                                       d.eklenme)))
   FROM secim s
@@ -293,7 +296,7 @@ SELECT s.kullanici_id, s.kitap_id, d.durum, t.baslama, t.bitis, d.eklenme,
   JOIN kitap_ozellik ko ON ko.kitap_id = s.kitap_id
  CROSS JOIN LATERAL (
         SELECT CASE WHEN r < 0.27 THEN 'TBR'
-                    WHEN r < 0.35 THEN 'okunuyor'
+                    WHEN r < 0.31 THEN 'okunuyor'
                     WHEN random() < ko.dnf THEN 'DNF'
                     ELSE 'bitirildi' END AS durum,
                s.kayit + random() * (now() - s.kayit) AS eklenme
@@ -301,13 +304,18 @@ SELECT s.kullanici_id, s.kitap_id, d.durum, t.baslama, t.bitis, d.eklenme,
  CROSS JOIN LATERAL (
         SELECT CASE WHEN d.durum = 'TBR' THEN NULL ELSE b END AS baslama,
                CASE d.durum
-                   WHEN 'bitirildi' THEN least(current_date, b + greatest(1, ceil(coalesce(k.sayfa_sayisi, 300) / (15 + random() * 60)))::int)
-                   WHEN 'DNF'       THEN least(current_date, b + (1 + floor(random() * 30))::int)
-               END AS bitis
+                   WHEN 'bitirildi' THEN b + greatest(1, ceil(coalesce(k.sayfa_sayisi, 300) / (15 + random() * 60)))::int
+                   WHEN 'DNF'       THEN b + (1 + floor(random() * 30))::int
+               END AS ham_bitis
           FROM (SELECT CASE WHEN d.durum = 'okunuyor'
                             THEN greatest(d.eklenme, now() - random() * interval '75 days')::date
                             ELSE (d.eklenme + random() * (now() - d.eklenme) * 0.7)::date
-                       END AS b) y) t;
+                       END AS b) y) t
+ -- Bitiş günü bugünden sonraya düşen okuma henüz bitmemiştir: "okunuyor" olur, bitiş tarihi boş kalır.
+ -- (Bugüne sabitlemek, bugün için sahte bir "bitirme" yığılması yaratıyordu: ~23 bin satır.)
+ CROSS JOIN LATERAL (
+        SELECT CASE WHEN t.ham_bitis > current_date THEN 'okunuyor' ELSE d.durum END AS durum,
+               CASE WHEN t.ham_bitis > current_date THEN NULL ELSE t.ham_bitis END AS bitis) f;
 
 -- ===========================================================================
 -- 4. Review, beğeni, liste
@@ -408,8 +416,9 @@ END $$;
 
 COMMIT;
 
--- Toplu yüklemeden sonra planlayıcı istatistikleri.
-ANALYZE;
+-- Toplu yüklemeden sonra planlayıcı istatistikleri ve görünürlük haritası (index-only scan için;
+-- yoksa ilk otomatik VACUUM çalışana kadar sayaç sorguları tabloya da gider).
+VACUUM (ANALYZE);
 
 -- Öneri MV'si (#14): seed olay üretmez, worker tetiklenmez; elle yenilenir.
 SELECT CASE WHEN to_regproc('fn_oneri_mv_yenile') IS NOT NULL THEN 'oneri_mv yenileniyor…' ELSE 'oneri_mv yok, atlandı' END AS oneri;
