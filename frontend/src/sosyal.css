@@ -1,0 +1,10 @@
+/* #4 Sosyal sayfası ve okur profili */
+.istatistik h4 { margin: 1.25rem 0 0.5rem; }
+.istatistik-kutular { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.5rem; }
+.istatistik-kutular .kutu { display: flex; flex-direction: column; gap: 0.25rem; }
+.istatistik-kutular .buyuk { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ilerleme { max-width: 480px; margin-bottom: 0.75rem; }
+.ilerleme progress { width: 100%; height: 0.75rem; accent-color: #4f6b6b; }
+.tur-secici { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tur-secici button { background: #fff; border: 1px solid #c9ccd1; border-radius: 999px; padding: 0.35rem 0.9rem; }
+.tur-secici button.secili { background: #2d3a3a; border-color: #2d3a3a; color: #fff; }

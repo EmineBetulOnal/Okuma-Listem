@@ -18,6 +18,8 @@ import KullaniciYonetimi from './pages/yonetim/KullaniciYonetimi'
 import KitapAra from './pages/katalog/KitapAra'
 import KatalogYonetimi from './pages/yonetim/KatalogYonetimi'
 import IstatistikRaporlari from './pages/yonetim/IstatistikRaporlari'
+import Sosyal from './pages/sosyal/Sosyal'
+import KullaniciProfil from './pages/sosyal/KullaniciProfil'
 
 // Hazır olan menü sayfaları. Burada olmayan menü öğeleri "yapım aşamasında" sayfasını gösterir.
 const sayfalar: Record<string, ReactElement> = {
@@ -27,6 +29,7 @@ const sayfalar: Record<string, ReactElement> = {
   '/reviewlarim': <Reviewlarim />,
   '/listelerim': <Listelerim />,
   '/onerilerim': <Onerilerim />,
+  '/sosyal': <Sosyal />,
   '/yonetim/moderasyon': <Moderasyon />,
   '/yonetim/kullanicilar': <KullaniciYonetimi />,
   '/yonetim/katalog': <KatalogYonetimi />,
@@ -61,6 +64,7 @@ export default function App() {
         {!menu.some((m) => m.yol === '/profilim') && <Route path="/profilim" element={<Profilim />} />}
         <Route path="/kitap/:id" element={<KitapDetay />} />
         {kullanici.rol === 'okuyucu' && <Route path="/listelerim/:id" element={<ListeDetay />} />}
+        {kullanici.rol === 'okuyucu' && <Route path="/kullanici/:id" element={<KullaniciProfil />} />}
         <Route path="*" element={<Navigate to={menu[0].yol} replace />} />
       </Route>
     </Routes>

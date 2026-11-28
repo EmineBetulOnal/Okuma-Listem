@@ -2,6 +2,7 @@
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/OkumaListem.Shared/OkumaListem.Shared.csproj" />
   </Folder>
+  <Folder Name="/src/" />
   <Folder Name="/src/Gateway/">
     <Project Path="src/Gateway/OkumaListem.Gateway/OkumaListem.Gateway.csproj" />
   </Folder>
@@ -19,5 +20,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/OkumaListem.Reading.Tests/OkumaListem.Reading.Tests.csproj" />
+    <Project Path="tests/OkumaListem.Social.Tests/OkumaListem.Social.Tests.csproj" />
   </Folder>
 </Solution>
