@@ -37,7 +37,7 @@ INSERT INTO yayinevi (yayinevi_id, ad) VALUES (900001, 'Test Yayınları'), (900
 INSERT INTO yazar (yazar_id, ad_soyad) VALUES (900001, 'Test Yazar'), (900002, 'Kitapsız Yazar');
 INSERT INTO tur (tur_id, ad) VALUES (900001, 'Test Türü'), (900002, 'Kullanılmayan Tür');
 INSERT INTO kitap (kitap_id, baslik, isbn, yayinevi_id) VALUES
-    (900001, 'Test Kitabı 1', '9789750000001', 900001),
+    (900001, 'Test Kitabı 1', '9786050000001', 900001),
     (900002, 'Test Kitabı 2', NULL,            900001);
 INSERT INTO kitap_yazar (kitap_id, yazar_id) VALUES (900001, 900001);
 INSERT INTO kitap_tur   (kitap_id, tur_id)   VALUES (900001, 900001);
@@ -50,7 +50,7 @@ INSERT INTO kullanici_ilgi (kullanici_id, tur_id) VALUES (900001, 900002);
 -- NOT NULL
 -- ---------------------------------------------------------------------------
 SELECT pg_temp.hata_bekle('kitap: baslik zorunlu',
-    $q$INSERT INTO kitap (isbn) VALUES ('9789750000002')$q$, '23502');
+    $q$INSERT INTO kitap (isbn) VALUES ('9786050000002')$q$, '23502');
 SELECT pg_temp.hata_bekle('yazar: ad_soyad zorunlu',
     $q$INSERT INTO yazar (ulke) VALUES ('TR')$q$, '23502');
 SELECT pg_temp.hata_bekle('yayinevi: ad zorunlu',
@@ -64,7 +64,7 @@ SELECT pg_temp.hata_bekle('kitap_yazar: yazar_id zorunlu',
 -- UNIQUE
 -- ---------------------------------------------------------------------------
 SELECT pg_temp.hata_bekle('kitap: aynı ISBN iki kez',
-    $q$INSERT INTO kitap (baslik, isbn) VALUES ('Kopya', '9789750000001')$q$, '23505');
+    $q$INSERT INTO kitap (baslik, isbn) VALUES ('Kopya', '9786050000001')$q$, '23505');
 SELECT pg_temp.hata_bekle('yayinevi: aynı ad (büyük/küçük harf farklı)',
     -- lower() Türkçe I/ı eşlemesi yapmaz (lower('I') = 'i'); bu yüzden örnekte ı korunur.
     $q$INSERT INTO yayinevi (ad) VALUES ('test YAYıNLARı')$q$, '23505');
