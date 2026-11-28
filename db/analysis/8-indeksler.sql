@@ -14,6 +14,11 @@
 \set QUIET on
 \pset pager off
 \pset footer off
+
+-- Görünürlük haritası ve istatistikler güncel olsun (index-only scan, doğru satır tahminleri).
+-- VACUUM transaction içinde çalışamadığı için BEGIN'den önce.
+VACUUM (ANALYZE) okuma_durumu, review, kitap, kitap_tur;
+
 BEGIN;
 
 -- Parametreler: en popüler kitap, orta popülerlikte bir kitap, demo okur ("okur"), bir tür.
