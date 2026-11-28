@@ -8,6 +8,10 @@ Dosya adı: `V<numara>__<aciklama>.sql` (ör. `V101__katalog_tablolari.sql`). Db
 | `V100–V199` | Burak – katalog tabloları, indeksler |
 | `V200–V299` | Erhan – okuma/review/liste tabloları, trigger, view |
 
+İstisna: `V290__okuma_indeksleri.sql` Burak'ın (#8). Okuma tablolarına (V201) indeks koyduğu için V2xx'ten sonra
+çalışması gerekiyor; V1xx bundan önce çalışır. Başka bir aralığın tablosuna bağlı bir migration da aynı şekilde
+o tabloyu oluşturan dosyadan sonra gelecek bir numara almalı.
+
 Kurallar:
 - Çalışmış bir migration dosyası **düzenlenmez**; değişiklik için yeni dosya eklenir.
 - Her dosya kendi transaction'ında çalışır; hata olursa o dosya geri alınır.
