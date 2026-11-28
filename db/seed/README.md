@@ -8,7 +8,7 @@ docker compose -f deploy/docker-compose.yml run --rm seed
 
 - Temiz veritabanı ister (katalog ve okuyucu tabloları boş). Sıfırlamak için: `docker compose -f deploy/docker-compose.yml down -v`
 - Tek transaction: bir hata olursa hiçbir şey yazılmaz. Süre ~40 sn (öneri MV yenilemesi dahil).
-- `setseed` ile her çalıştırmada aynı veri üretilir.
+- `setseed` ile her çalıştırmada aynı dağılım üretilir. Satırların işlenme sırası sorgu planına bağlı olduğu için bazı tablolarda sayılar çalıştırmalar arasında birkaç yüz satır farklı olabilir (ör. review ~70,2–70,4 bin).
 - Bağımlılık: #2 (V0xx), #6 (V1xx), #11 (V2xx) migration'ları. #14 varsa sonda `fn_oneri_mv_yenile()` çağrılır.
 
 ## Hesaplar
