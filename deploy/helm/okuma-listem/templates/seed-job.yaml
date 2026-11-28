@@ -1,0 +1,52 @@
+{{- if .Values.seed.enabled }}
+# Sentetik veri (#7). Yalnızca ilk kurulumda çalışır (post-install hook): seed boş veritabanı ister.
+# Tek transaction'dır; hata olursa hiçbir şey yazılmaz. Sonunda fn_oneri_mv_yenile() çağrılır,
+# yani öneriler seed'den hemen sonra hazırdır.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed
+  labels:
+    {{- include "ol.etiketler" . | nindent 4 }}
+    app.kubernetes.io/name: seed
+  annotations:
+    "helm.sh/hook": post-install
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  # Seed tekrar denenmez: kısmi bir hata, aynı boş veritabanında tekrar etse de aynı hatayı verir.
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: seed
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      restartPolicy: Never
+      {{- include "ol.cekmeGizlileri" . | nindent 6 }}
+      initContainers:
+        {{- include "ol.migrationBekle" . | nindent 8 }}
+      containers:
+        - name: seed
+          image: {{ include "ol.imaj" (dict "kok" . "ad" "seed") }}
+          imagePullPolicy: {{ .Values.imaj.cekmePolitikasi }}
+          command:
+            - psql
+            - -v
+            - ON_ERROR_STOP=1
+            {{- range $ad, $deger := .Values.seed.psqlDegiskenleri }}
+            - -v
+            - {{ printf "%s=%v" $ad $deger | quote }}
+            {{- end }}
+            - -f
+            - /seed/seed.sql
+          env:
+            - { name: PGHOST, value: {{ .Values.veritabani.host | quote }} }
+            - { name: PGPORT, value: {{ .Values.veritabani.port | quote }} }
+            - { name: PGDATABASE, value: {{ .Values.global.veritabani.ad | quote }} }
+            - { name: PGUSER, value: {{ .Values.global.veritabani.kullanici | quote }} }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: {{ include "ol.gizliAdi" . }}, key: veritabani-sifre } }
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { memory: 256Mi }
+{{- end }}

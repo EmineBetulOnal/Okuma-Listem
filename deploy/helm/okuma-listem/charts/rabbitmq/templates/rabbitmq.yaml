@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  labels:
+    app.kubernetes.io/name: rabbitmq
+    app.kubernetes.io/part-of: okuma-listem
+spec:
+  selector:
+    app.kubernetes.io/name: rabbitmq
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - { name: amqp, port: 5672, targetPort: amqp }
+    # Yönetim paneli: kubectl port-forward svc/rabbitmq 15672:15672
+    - { name: yonetim, port: 15672, targetPort: yonetim }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  labels:
+    app.kubernetes.io/name: rabbitmq
+    app.kubernetes.io/part-of: okuma-listem
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rabbitmq
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rabbitmq
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.imaj }}
+          ports:
+            - { name: amqp, containerPort: 5672 }
+            - { name: yonetim, containerPort: 15672 }
+          env:
+            - { name: RABBITMQ_DEFAULT_USER, value: {{ .Values.global.rabbitmq.kullanici | quote }} }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom: { secretKeyRef: { name: {{ .Values.global.gizliAdi }}, key: rabbitmq-sifre } }
+            # Düğüm adı sabit olmalı; veri klasörü düğüm adına bağlıdır (pod adı rabbitmq-0 sabit).
+            - { name: RABBITMQ_NODENAME, value: rabbit@localhost }
+          readinessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"] }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            exec: { command: ["rabbitmq-diagnostics", "-q", "ping"] }
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 15
+          resources:
+            {{- toYaml .Values.kaynaklar | nindent 12 }}
+          volumeMounts:
+            - { name: veri, mountPath: /var/lib/rabbitmq }
+  volumeClaimTemplates:
+    - metadata:
+        name: veri
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.disk.sinif }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.disk.boyut }}

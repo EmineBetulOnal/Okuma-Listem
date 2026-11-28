@@ -1,0 +1,19 @@
+Okuma Listem kuruldu (release: {{ .Release.Name }}, namespace: {{ .Release.Namespace }}, revizyon: {{ .Release.Revision }}).
+
+Durum:
+  kubectl -n {{ .Release.Namespace }} get pods
+  kubectl -n {{ .Release.Namespace }} logs job/migration-{{ .Release.Revision }}
+{{- if .Values.seed.enabled }}
+  kubectl -n {{ .Release.Namespace }} logs job/seed      # seed ~1 dk sürer; bitince Job silinir
+{{- end }}
+
+Arayüz:
+{{- if .Values.ingress.enabled }}
+  http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}
+{{- else }}
+  kubectl -n {{ .Release.Namespace }} port-forward svc/frontend 3000:80   → http://localhost:3000
+{{- end }}
+{{- if .Values.gizli.ilkYoneticiSifre }}
+
+Yönetici hesabı: {{ .Values.identity.ilkYonetici.kullaniciAdi }} (parola: gizli.ilkYoneticiSifre)
+{{- end }}

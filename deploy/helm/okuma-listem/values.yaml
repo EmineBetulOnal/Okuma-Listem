@@ -1,0 +1,135 @@
+# Okuma Listem umbrella chart ayarları.
+# Lokal Kubernetes (Docker Desktop) için hazır ayarlar: values-local.yaml
+#
+# Servis adları sabittir (identity, catalog, reading, social, gateway, frontend, postgres, rabbitmq):
+# frontend'in nginx.conf'u gateway'e "gateway:8080" adıyla gider. Bu yüzden bir namespace'e tek
+# release kurulur; farklı ortamlar (staging, prod) ayrı namespace'lerde çalışır.
+
+global:
+  # Tüm parolaları tutan Secret. Subchart'lar (postgres, rabbitmq) da buradan okur.
+  gizliAdi: okuma-listem-gizli
+  veritabani:
+    ad: okuma_listem
+    kullanici: okuma
+  rabbitmq:
+    kullanici: okuma
+
+# --- İmajlar ------------------------------------------------------------------
+# Tam imaj adı: <kayitDefteri>/<onEk><bilesen>:<etiket>  (kayitDefteri boşsa önüne bir şey eklenmez)
+# Varsayılanlar `docker compose build` çıktısıyla aynı adları verir: okuma-listem-identity:latest ...
+imaj:
+  kayitDefteri: ""
+  onEk: okuma-listem-
+  etiket: latest
+  cekmePolitikasi: IfNotPresent
+  cekmeGizlileri: []   # özel kayıt defteri için: [{ name: regcred }]
+
+# --- Parolalar ve anahtarlar -----------------------------------------------------
+# olustur: false ise chart Secret OLUŞTURMAZ; global.gizliAdi adında bir Secret önceden kurulmuş
+# olmalı (ör. sealed-secrets / external-secrets ile) ve şu anahtarları içermelidir:
+#   veritabani-sifre, rabbitmq-sifre, jwt-anahtari, ilk-yonetici-sifre (isteğe bağlı)
+# Bağlantı dizeleri chart tarafından bu parolalardan üretilir. Parolalarda ; @ : / gibi
+# karakterler kullanmayın (bağlantı dizesine ve amqp:// adresine olduğu gibi yazılırlar).
+gizli:
+  olustur: true
+  veritabaniSifre: ""     # zorunlu (olustur: true ise)
+  rabbitmqSifre: ""       # zorunlu (olustur: true ise)
+  jwtAnahtari: ""         # zorunlu, en az 32 karakter; gateway ve tüm servislerde aynıdır
+  ilkYoneticiSifre: ""    # boşsa ilk yönetici hesabı açılmaz
+
+# --- Ortak ---------------------------------------------------------------------
+ortam: Production          # ASPNETCORE_ENVIRONMENT. Development: OpenAPI açık, geliştirme kolaylıkları.
+logSeviyesi: Information
+
+veritabani:
+  # postgres.enabled=false ise dış veritabanının adresi
+  host: postgres
+  port: 5432
+
+rabbitmq:
+  enabled: true
+  host: rabbitmq
+  port: 5672
+
+postgres:
+  enabled: true
+
+# --- Uygulama bileşenleri ----------------------------------------------------------
+# Her bileşen: kopya sayısı, kaynaklar ve isteğe bağlı ek ortam değişkenleri (ekOrtam).
+# .NET ayarları ortam değişkeniyle verilir: "Bolum__Ayar" (ör. Oneri__SessizlikSuresi).
+
+gateway:
+  kopya: 2
+  kaynaklar:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { memory: 256Mi }
+  ekOrtam: {}
+
+identity:
+  kopya: 2
+  # İlk yönetici hesabı (yalnızca hesap yoksa açılır). Parola: gizli.ilkYoneticiSifre
+  ilkYonetici:
+    kullaniciAdi: admin
+    eposta: admin@okumalistem.local
+  kaynaklar:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  ekOrtam: {}
+
+catalog:
+  kopya: 2
+  kaynaklar:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  ekOrtam: {}
+
+reading:
+  kopya: 2
+  kaynaklar:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  ekOrtam: {}
+
+social:
+  kopya: 2
+  kaynaklar:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  ekOrtam: {}
+
+# Öneri MV'sini yenileyen tüketici (#15). HTTP portu yok. Birden çok kopya kuyruğu paylaşır,
+# yenilemeleri advisory lock sıraya koyar.
+worker:
+  kopya: 1
+  kaynaklar:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  ekOrtam: {}
+  #  Oneri__SessizlikSuresi: "00:00:10"
+  #  Oneri__EnUzunBekleme: "00:01:00"
+  #  Oneri__Gecikmeler__0: "00:00:05"
+
+frontend:
+  kopya: 2
+  kaynaklar:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { memory: 128Mi }
+
+# --- Migration ve seed --------------------------------------------------------------
+# Migration Job'ı her kurulum/yükseltmede (revizyon başına) bir kez çalışır. Servislerin
+# initContainer'ı ("migrator --bekle") kendi sürümlerinin migration'ları bitene kadar bekler.
+migration:
+  saklamaSuresi: 3600       # biten Job'ın silinmesinden önceki süre (sn)
+
+# Sentetik veri (#7). Yalnızca İLK kurulumda (post-install hook) ve boş veritabanında çalışır.
+seed:
+  enabled: false
+  psqlDegiskenleri: {}      # ör. { okur_sayisi: "1000" } → psql -v okur_sayisi=1000
+
+# --- Dışarıya açma ---------------------------------------------------------------------
+ingress:
+  enabled: true
+  className: ""             # ör. nginx
+  host: okuma-listem.local
+  annotations: {}
+  tls: []                   # [{ secretName: okuma-listem-tls, hosts: [okuma-listem.local] }]

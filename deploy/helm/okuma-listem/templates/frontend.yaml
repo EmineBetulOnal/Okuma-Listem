@@ -1,0 +1,47 @@
+{{- $b := .Values.frontend }}
+# Frontend: nginx statik dosyaları sunar ve /api/ isteklerini "gateway:8080" Service'ine iletir
+# (frontend/nginx.conf). Ingress de /api'yi doğrudan gateway'e yönlendirir.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    {{- include "ol.etiketler" . | nindent 4 }}
+    app.kubernetes.io/name: frontend
+spec:
+  replicas: {{ $b.kopya }}
+  selector:
+    matchLabels:
+      {{- include "ol.secici" (dict "kok" . "ad" "frontend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ol.secici" (dict "kok" . "ad" "frontend") | nindent 8 }}
+    spec:
+      {{- include "ol.cekmeGizlileri" . | nindent 6 }}
+      containers:
+        - name: frontend
+          image: {{ include "ol.imaj" (dict "kok" . "ad" "frontend") }}
+          imagePullPolicy: {{ .Values.imaj.cekmePolitikasi }}
+          ports:
+            - { name: http, containerPort: 80 }
+          livenessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 10
+          resources:
+            {{- toYaml $b.kaynaklar | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  labels:
+    {{- include "ol.etiketler" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "ol.secici" (dict "kok" . "ad" "frontend") | nindent 4 }}
+  ports:
+    - { name: http, port: 80, targetPort: http }

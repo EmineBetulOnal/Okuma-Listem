@@ -1,0 +1,19 @@
+apiVersion: v2
+name: okuma-listem
+description: Okuma Listem umbrella chart'ı — gateway, servisler, worker, frontend, PostgreSQL ve RabbitMQ (#5)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+# Altyapı subchart'ları charts/ altında; resmi postgres ve rabbitmq imajlarını kullanır.
+# Dış (yönetilen) bir veritabanı / broker kullanılacaksa ilgili "enabled" false yapılır
+# ve bağlantı bilgileri values'taki veritabani / rabbitmq bölümlerinden verilir.
+dependencies:
+  - name: postgres
+    version: 0.1.0
+    repository: file://charts/postgres
+    condition: postgres.enabled
+  - name: rabbitmq
+    version: 0.1.0
+    repository: file://charts/rabbitmq
+    condition: rabbitmq.enabled

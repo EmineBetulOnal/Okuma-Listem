@@ -1,0 +1,8 @@
+# Veritabanı adı, kullanıcı ve parola üst chart'tan gelir (global.veritabani, global.gizliAdi).
+imaj: postgres:16-alpine
+disk:
+  boyut: 5Gi
+  sinif: ""          # boş: kümenin varsayılan StorageClass'ı
+kaynaklar:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 1Gi }

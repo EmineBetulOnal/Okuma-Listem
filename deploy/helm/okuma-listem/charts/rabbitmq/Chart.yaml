@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq
+description: Tek kopya RabbitMQ 3.13 (resmi rabbitmq:3.13-management-alpine imajı, kalıcı disk)
+type: application
+version: 0.1.0
+appVersion: "3.13"

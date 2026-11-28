@@ -1,0 +1,38 @@
+{{- $b := .Values.worker }}
+# Worker (#15): RabbitMQ'dan olayları tüketip öneri MV'sini yeniler. HTTP portu ve health uç
+# noktası yoktur; süreç çökerse Kubernetes yeniden başlatır (liveness için bu yeterli).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    {{- include "ol.etiketler" . | nindent 4 }}
+    app.kubernetes.io/name: worker
+spec:
+  replicas: {{ $b.kopya }}
+  selector:
+    matchLabels:
+      {{- include "ol.secici" (dict "kok" . "ad" "worker") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ol.secici" (dict "kok" . "ad" "worker") | nindent 8 }}
+      annotations:
+        checksum/gizli: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- include "ol.cekmeGizlileri" . | nindent 6 }}
+      # Kapanırken onaylanmamış mesajlar kuyruğa döner; yarım kalan yenilemenin bitmesi için süre.
+      terminationGracePeriodSeconds: 60
+      initContainers:
+        {{- include "ol.migrationBekle" . | nindent 8 }}
+      containers:
+        - name: worker
+          image: {{ include "ol.imaj" (dict "kok" . "ad" "worker") }}
+          imagePullPolicy: {{ .Values.imaj.cekmePolitikasi }}
+          env:
+            {{- include "ol.dotnetOrtam" . | nindent 12 }}
+            {{- include "ol.ekOrtam" $b.ekOrtam | nindent 12 }}
+          resources:
+            {{- toYaml $b.kaynaklar | nindent 12 }}
+          securityContext:
+            {{- include "ol.guvenlik" . | nindent 12 }}
