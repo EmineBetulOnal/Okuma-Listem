@@ -1,35 +1,47 @@
+import '../kimlik.css'
 import { useState, type FormEvent } from 'react'
-import { useAuth, type Rol } from '../auth/AuthContext'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
+import { identityApi } from '../api/identity'
 
-// GEÇİCİ: gerçek kayıt/giriş #3'te identity-service'e bağlanacak.
-// Şimdilik iki menüyü görmek için rol seçerek sahte oturum açar.
 export default function GirisSayfasi() {
   const { girisYap } = useAuth()
   const [kullaniciAdi, setKullaniciAdi] = useState('')
-  const [rol, setRol] = useState<Rol>('okuyucu')
+  const [sifre, setSifre] = useState('')
+  const [hata, setHata] = useState<string | null>(null)
+  const [bekliyor, setBekliyor] = useState(false)
 
-  const gonder = (e: FormEvent) => {
+  const gonder = async (e: FormEvent) => {
     e.preventDefault()
-    girisYap({ kullaniciAdi: kullaniciAdi || 'deneme', rol, token: '' })
+    setHata(null)
+    setBekliyor(true)
+    try {
+      girisYap(await identityApi.giris(kullaniciAdi, sifre))
+    } catch (err) {
+      setHata((err as Error).message)
+      setBekliyor(false)
+    }
   }
 
   return (
     <div className="giris">
       <form onSubmit={gonder} className="kart">
         <h1>Okuma Listem</h1>
-        <p className="not">Geliştirme girişi: gerçek kimlik doğrulama #3 ile gelecek.</p>
         <label>
-          Kullanıcı adı
-          <input value={kullaniciAdi} onChange={(e) => setKullaniciAdi(e.target.value)} />
+          Kullanıcı adı veya e-posta
+          <input value={kullaniciAdi} onChange={(e) => setKullaniciAdi(e.target.value)} autoComplete="username" required />
         </label>
         <label>
-          Rol
-          <select value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
-            <option value="okuyucu">Okuyucu</option>
-            <option value="yonetici">Yönetici</option>
-          </select>
+          Şifre
+          <input type="password" value={sifre} onChange={(e) => setSifre(e.target.value)} autoComplete="current-password" required />
         </label>
-        <button type="submit">Giriş yap</button>
+        {hata && <p className="hata">{hata}</p>}
+        <button type="submit" disabled={bekliyor}>
+          {bekliyor ? 'Giriş yapılıyor…' : 'Giriş yap'}
+        </button>
+        <p className="not">
+          Hesabınız yok mu? <Link to="/kayit">Kayıt olun</Link>
+        </p>
       </form>
     </div>
   )

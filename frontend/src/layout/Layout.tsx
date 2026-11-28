@@ -16,9 +16,9 @@ export default function Layout({ menu }: { menu: MenuOgesi[] }) {
           ))}
         </nav>
         <div className="sidebar-alt">
-          <span>
+          <NavLink to="/profilim" className="nav-link" title="Profil ve şifre">
             {kullanici?.kullaniciAdi} · {kullanici?.rol === 'yonetici' ? 'Yönetici' : 'Okuyucu'}
-          </span>
+          </NavLink>
           <button onClick={cikisYap}>Çıkış</button>
         </div>
       </aside>

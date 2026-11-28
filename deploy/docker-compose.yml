@@ -4,11 +4,20 @@
 
 name: okuma-listem
 
+# JWT imza anahtarı: identity token üretir, gateway ve servisler doğrular; hepsinde AYNI olmalı.
+# Bu değer yalnızca lokal geliştirme içindir ve Development ortamındaki varsayılanla aynıdır
+# (JwtAyarlari.GelistirmeAnahtari; böylece lokalde `dotnet run` ile açılan servislerle uyumlu).
+# Development dışında anahtar zorunludur; Kubernetes'te Secret'tan gelir (#5).
+x-jwt: &jwt-anahtari "okuma-listem-GELISTIRME-anahtari-production-icin-degil-0123456789"
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Development
+  ConnectionStrings__OkumaListem: Host=postgres;Port=5432;Database=okuma_listem;Username=okuma;Password=okuma;Gss Encryption Mode=Disable
+  ConnectionStrings__RabbitMq: amqp://okuma:okuma@rabbitmq:5672
+  Jwt__Anahtar: *jwt-anahtari
+
 x-dotnet-service: &dotnet-service
-  environment:
-    ASPNETCORE_ENVIRONMENT: Development
-    ConnectionStrings__OkumaListem: Host=postgres;Port=5432;Database=okuma_listem;Username=okuma;Password=okuma;Gss Encryption Mode=Disable
-    ConnectionStrings__RabbitMq: amqp://okuma:okuma@rabbitmq:5672
+  environment: *dotnet-env
   depends_on:
     migrator:
       condition: service_completed_successfully
@@ -52,6 +61,12 @@ services:
   identity:
     <<: *dotnet-service
     build: { context: .., dockerfile: src/Services/Identity/Dockerfile }
+    environment:
+      <<: *dotnet-env
+      # Lokal geliştirme için ilk yönetici hesabı (yoksa açılır): admin / admin12345
+      IlkYonetici__KullaniciAdi: admin
+      IlkYonetici__Eposta: admin@okumalistem.local
+      IlkYonetici__Sifre: admin12345
 
   catalog:
     <<: *dotnet-service
@@ -72,6 +87,8 @@ services:
   gateway:
     build: { context: .., dockerfile: src/Gateway/OkumaListem.Gateway/Dockerfile }
     environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__Anahtar: *jwt-anahtari
       ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8080
       ReverseProxy__Clusters__catalog__Destinations__d1__Address: http://catalog:8080
       ReverseProxy__Clusters__reading__Destinations__d1__Address: http://reading:8080
