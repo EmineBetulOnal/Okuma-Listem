@@ -1,0 +1,15 @@
+/* #3 kimlik sayfaları (Giriş, Kayıt, Profilim, Kullanıcı Yönetimi) */
+.hata { color: #b42318; margin: 0; }
+.basari { color: #1a7f37; margin: 0; }
+.kart.genis { width: 100%; max-width: 480px; margin-top: 1rem; }
+.kart h1, .kart h3 { margin: 0; }
+.kart label.satir { flex-direction: row; align-items: center; gap: 0.5rem; }
+.sayfa-dar { max-width: 520px; }
+textarea { font: inherit; padding: 0.5rem; resize: vertical; }
+.arac-cubugu { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.arac-cubugu input { flex: 1; min-width: 240px; }
+.kimlik-tablo { width: 100%; border-collapse: collapse; background: #fff; }
+.kimlik-tablo th, .kimlik-tablo td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #e4e2dc; }
+.kimlik-tablo th { background: #eeece6; font-weight: 600; }
+.sayfalama { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
+button.tehlike { color: #b42318; }
