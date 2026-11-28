@@ -154,8 +154,12 @@ public sealed class VeritabaniFixture : IAsyncLifetime
         return id;
     }
 
+    // kullanici_ilgi.tur_id → tur FK'si (#6, V101): tür yoksa önce test türü olarak eklenir.
     public Task IlgiAsync(int okur, params int[] turler) => CalistirAsync(
-        "INSERT INTO kullanici_ilgi (kullanici_id, tur_id) SELECT @okur, unnest(@turler::int[])", new { okur, turler });
+        """
+        INSERT INTO tur (tur_id, ad) SELECT t, 'Test türü ' || t FROM unnest(@turler::int[]) t ON CONFLICT DO NOTHING;
+        INSERT INTO kullanici_ilgi (kullanici_id, tur_id) SELECT @okur, unnest(@turler::int[]);
+        """, new { okur, turler });
 
     public Task ReviewAsync(int okur, int kitap, short puan) => CalistirAsync(
         "INSERT INTO review (kullanici_id, kitap_id, puan) VALUES (@okur, @kitap, @puan)", new { okur, kitap, puan });

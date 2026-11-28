@@ -31,6 +31,9 @@ INSERT INTO kullanici (kullanici_id, kullanici_adi, eposta, sifre_hash)
 SELECT 1000000 + i, 'analiz_' || i, 'analiz' || i || '@test.local', 'x' FROM generate_series(1, :okur) i;
 INSERT INTO okuyucu (kullanici_id) SELECT 1000000 + i FROM generate_series(1, :okur) i;
 
+-- kullanici_ilgi.tur_id → tur FK'si (#6): analiz türleri yoksa eklenir.
+INSERT INTO tur (tur_id, ad) SELECT i, 'Analiz türü ' || i FROM generate_series(1, :tur) i ON CONFLICT DO NOTHING;
+
 -- Her okura 1–3 ilgi türü.
 INSERT INTO kullanici_ilgi (kullanici_id, tur_id)
 SELECT DISTINCT 1000000 + i, 1 + floor(random() * :tur)::int
