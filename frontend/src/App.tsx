@@ -8,11 +8,22 @@ import KayitSayfasi from './pages/KayitSayfasi'
 import Profilim from './pages/Profilim'
 import YapimAsamasinda from './pages/YapimAsamasinda'
 import KitapDetay from './pages/KitapDetay'
+import Kutuphanem from './pages/okuma/Kutuphanem'
+import Reviewlarim from './pages/okuma/Reviewlarim'
+import Listelerim from './pages/okuma/Listelerim'
+import ListeDetay from './pages/okuma/ListeDetay'
+import Moderasyon from './pages/yonetim/Moderasyon'
+import Onerilerim from './pages/okuma/Onerilerim'
 import KullaniciYonetimi from './pages/yonetim/KullaniciYonetimi'
 
 // Hazır olan menü sayfaları. Burada olmayan menü öğeleri "yapım aşamasında" sayfasını gösterir.
 const sayfalar: Record<string, ReactElement> = {
   '/profilim': <Profilim />,
+  '/kutuphanem': <Kutuphanem />,
+  '/reviewlarim': <Reviewlarim />,
+  '/listelerim': <Listelerim />,
+  '/onerilerim': <Onerilerim />,
+  '/yonetim/moderasyon': <Moderasyon />,
   '/yonetim/kullanicilar': <KullaniciYonetimi />,
 }
 
@@ -43,6 +54,7 @@ export default function App() {
         {/* Yönetici menüsünde yok; kenar çubuğundaki kullanıcı adından açılır (şifre değiştirmek için). */}
         {!menu.some((m) => m.yol === '/profilim') && <Route path="/profilim" element={<Profilim />} />}
         <Route path="/kitap/:id" element={<KitapDetay />} />
+        {kullanici.rol === 'okuyucu' && <Route path="/listelerim/:id" element={<ListeDetay />} />}
         <Route path="*" element={<Navigate to={menu[0].yol} replace />} />
       </Route>
     </Routes>

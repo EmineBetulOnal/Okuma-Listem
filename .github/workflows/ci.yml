@@ -15,8 +15,8 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore OkumaListem.slnx
       - run: dotnet build OkumaListem.slnx --no-restore -c Release
-      # İlk test projesi eklendiğinde (#13) açılacak:
-      # - run: dotnet test OkumaListem.slnx --no-build -c Release
+      # Testler geçici bir PostgreSQL container'ı açar (Testcontainers; runner'da Docker hazır).
+      - run: dotnet test --solution OkumaListem.slnx --no-build -c Release
 
   frontend:
     runs-on: ubuntu-latest

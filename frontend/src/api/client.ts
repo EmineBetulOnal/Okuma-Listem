@@ -6,13 +6,16 @@ export const OTURUM_DUSTU = 'okuma-listem:oturum-dustu'
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const raw = localStorage.getItem(STORAGE_KEY)
-  const token = raw ? (JSON.parse(raw) as { token?: string }).token : undefined
+  const oturum = raw ? (JSON.parse(raw) as { token?: string; kullaniciAdi?: string }) : undefined
 
   const res = await fetch(`/api${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(oturum?.token ? { Authorization: `Bearer ${oturum.token}` } : {}),
+      // GEÇİCİ (#3 gelene kadar): token yokken servisler okuyucuyu kullanıcı adından bulur.
+      // Yalnızca Development ortamındaki servisler bu başlığı dikkate alır.
+      ...(!oturum?.token && oturum?.kullaniciAdi ? { 'X-Kullanici-Adi': oturum.kullaniciAdi } : {}),
       ...init.headers,
     },
   })

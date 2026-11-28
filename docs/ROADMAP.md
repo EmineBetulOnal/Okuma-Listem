@@ -35,6 +35,7 @@ Okuma-Listem/
 ├─ src/Services/        # Identity, Catalog, Reading, Social
 ├─ src/Workers/Worker/
 ├─ src/Tools/Migrator/  # db/migrations/*.sql dosyalarını DbUp ile uygular
+├─ tests/               # xUnit testleri (gerçek PostgreSQL'e karşı)
 ├─ frontend/
 ├─ db/migrations/       # numaralı SQL dosyaları (aşağıdaki aralıklara bakın)
 ├─ db/seed/
@@ -175,6 +176,10 @@ Aşağıdaki tablo bilgi amaçlıdır; **asıl kaynak sağ sütundaki dosyadır*
 | BCrypt.Net-Next | 4.2.1 | Şifre özeti (identity) |
 | Yarp.ReverseProxy | 2.3.0 | API gateway |
 | dbup-postgresql | 7.0.1 | Migration çalıştırıcı |
+| xunit.v3 · xunit.runner.visualstudio | 4.0.3 · 4.0.1 | Testler (#13) |
+| Microsoft.NET.Test.Sdk | 18.12.0 | Test çalıştırıcı altyapısı |
+| Testcontainers.PostgreSql · Testcontainers.RabbitMq | 4.17.0 | Testler için geçici PostgreSQL / RabbitMQ container'ı |
+| RabbitMQ.Client | 7.3.0 | Olay yayınlama ve tüketme (#15) |
 
 Tüm NuGet sürümleri tek bir dosyada tutulur: `Directory.Packages.props`. Bir projeye paket eklerken `.csproj` dosyasına **sürümsüz** `<PackageReference Include="..." />` yazılır, sürüm bu dosyaya eklenir.
 
@@ -241,3 +246,23 @@ cd frontend; npm ci; npm run dev
 - Migration'ları uygulamak: `docker compose -f deploy/docker-compose.yml run --rm migrator`
 - Doğrudan bağlanmak (psql): `docker compose -f deploy/docker-compose.yml exec postgres psql -U okuma -d okuma_listem`
 - Her servis `Db` sınıfıyla bağlanır (`src/Shared/OkumaListem.Shared/Db.cs`): sorgular için `OpenAsync`, transaction senaryoları için `BeginAsync`.
+
+### Testler
+
+Testler gerçek bir PostgreSQL'e karşı çalışır. Her çalıştırmada boş bir veritabanı açılır, `db/migrations` uygulanır ve testler bitince veritabanı silinir. CI'da her PR'da çalışır.
+
+```powershell
+# Docker Desktop açıkken (Testcontainers geçici bir postgres:16-alpine container'ı başlatır):
+dotnet test --solution OkumaListem.slnx
+
+# Yerelde .NET SDK yoksa, aynısı container içinde:
+docker run --rm -v "${PWD}:/src" -v //var/run/docker.sock:/var/run/docker.sock `
+  -e TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal -w /src `
+  mcr.microsoft.com/dotnet/sdk:10.0 dotnet test --solution OkumaListem.slnx
+```
+
+Var olan bir PostgreSQL sunucusu kullanmak için `OKUMA_TEST_POSTGRES` ortam değişkenine bağlantı dizesi verilir (ör. `Host=localhost;Username=okuma;Password=okuma`). Testler o sunucuda geçici bir veritabanı açar ve sonunda siler. RabbitMQ için de aynısı `OKUMA_TEST_RABBITMQ` ile yapılır (ör. `amqp://okuma:okuma@localhost:5672`). Bu durumda o broker'a bağlı başka bir worker çalışmamalıdır, yoksa test mesajlarını o kapar.
+
+Transaction senaryoları ve ROLLBACK testleri: [`docs/transaction-senaryolari.md`](transaction-senaryolari.md).
+Olaylar, outbox ve worker: [`docs/olaylar.md`](olaylar.md).
+Okuma modülünün (#11–#15) tamamı, merge sırası ve ekip için notlar: [`docs/OKUMA-MODULU-REHBERI.md`](OKUMA-MODULU-REHBERI.md).

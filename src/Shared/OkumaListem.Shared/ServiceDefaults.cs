@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
+using OkumaListem.Shared.Olaylar;
 
 namespace OkumaListem.Shared;
 
@@ -15,12 +16,7 @@ public static class ServiceDefaults
     /// <summary>Her servisin Program.cs'inde çağrılır: DB, JWT doğrulama, health check, ProblemDetails, OpenAPI.</summary>
     public static WebApplicationBuilder AddOkumaDefaults(this WebApplicationBuilder builder)
     {
-        var cs = builder.Configuration.GetConnectionString(ConnectionStringName)
-                 ?? throw new InvalidOperationException(
-                     $"ConnectionStrings:{ConnectionStringName} tanımlı değil.");
-
-        builder.Services.AddSingleton(NpgsqlDataSource.Create(cs));
-        builder.Services.AddSingleton<Db>();
+        builder.AddOkumaVeritabani();
 
         builder.Services.AddProblemDetails();
         builder.AddOkumaKimlik();
@@ -28,6 +24,31 @@ public static class ServiceDefaults
         builder.Services.AddHealthChecks()
             .AddCheck<DbHealthCheck>("postgres", tags: ["ready"]);
 
+        return builder;
+    }
+
+    /// <summary>Ortak PostgreSQL bağlantısı: NpgsqlDataSource + <see cref="Db"/> (servisler ve worker).</summary>
+    public static IHostApplicationBuilder AddOkumaVeritabani(this IHostApplicationBuilder builder)
+    {
+        var cs = builder.Configuration.GetConnectionString(ConnectionStringName)
+                 ?? throw new InvalidOperationException(
+                     $"ConnectionStrings:{ConnectionStringName} tanımlı değil.");
+
+        builder.Services.AddSingleton(NpgsqlDataSource.Create(cs));
+        builder.Services.AddSingleton<Db>();
+        return builder;
+    }
+
+    /// <summary>
+    /// Olay altyapısı (#15): RabbitMQ bağlantısı ve olay kutusu aktarıcısı. Olay yazan her servis
+    /// (reading, social) çağırır; olaylar transaction içinde <see cref="OlayKutusu.EkleAsync"/> ile yazılır.
+    /// <paramref name="aktarici"/> false: yalnızca bağlantı (worker gibi yalnızca tüketen uygulamalar).
+    /// </summary>
+    public static IHostApplicationBuilder AddOkumaOlaylari(this IHostApplicationBuilder builder, bool aktarici = true)
+    {
+        builder.Services.AddSingleton<RabbitBaglantisi>();
+        if (aktarici)
+            builder.Services.AddHostedService<OutboxAktarici>();
         return builder;
     }
 
