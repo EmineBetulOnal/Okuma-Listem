@@ -11,4 +11,6 @@ Dosya adı: `V<numara>__<aciklama>.sql` (ör. `V101__katalog_tablolari.sql`). Db
 Kurallar:
 - Çalışmış bir migration dosyası **düzenlenmez**; değişiklik için yeni dosya eklenir.
 - Her dosya kendi transaction'ında çalışır; hata olursa o dosya geri alınır.
+- Yetkiler (`V002`): yeni her tabloda `rol_admin` tam CRUD, `rol_okuyucu` yalnızca `SELECT` yetkisini otomatik alır. Okuyucunun yazacağı tablolarda yazma yetkisi, tabloyu oluşturan migration'da `GRANT` ile açıkça verilir.
+- Alt sınıflar (`V001`): `kullanici` satırı, `okuyucu` veya `yonetici` satırıyla **aynı transaction'da** eklenmelidir; aksi halde `COMMIT` hata verir (seed dahil).
 - Lokal çalıştırma: `docker compose -f deploy/docker-compose.yml run --rm migrator`
