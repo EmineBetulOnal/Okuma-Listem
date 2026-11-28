@@ -1,0 +1,6 @@
+apiVersion: v2
+name: postgres
+description: Tek kopya PostgreSQL 16 (resmi postgres:16-alpine imajı, kalıcı disk)
+type: application
+version: 0.1.0
+appVersion: "16"

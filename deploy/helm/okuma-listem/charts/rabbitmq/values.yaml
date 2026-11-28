@@ -1,0 +1,10 @@
+# Kullanıcı ve parola üst chart'tan gelir (global.rabbitmq, global.gizliAdi).
+# Exchange ve kuyruklar uygulamalar açılırken kendiliğinden kurulur; burada tanımlanmaz.
+# Kuyruklar durable olduğu için disk kalıcıdır.
+imaj: rabbitmq:3.13-management-alpine
+disk:
+  boyut: 1Gi
+  sinif: ""
+kaynaklar:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { memory: 512Mi }

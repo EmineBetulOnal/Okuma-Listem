@@ -1,0 +1,25 @@
+# Lokal Kubernetes (Docker Desktop / kind) için. Parolalar docker-compose.yml ile aynı ve
+# yalnızca geliştirme içindir; gerçek ortamda kullanmayın.
+#   helm upgrade --install okuma-listem deploy/helm/okuma-listem -n okuma-listem --create-namespace -f deploy/helm/okuma-listem/values-local.yaml
+
+ortam: Development
+
+gizli:
+  veritabaniSifre: okuma
+  rabbitmqSifre: okuma
+  jwtAnahtari: okuma-listem-GELISTIRME-anahtari-production-icin-degil-0123456789
+  ilkYoneticiSifre: admin12345
+
+# Tek makinede kaynak tasarrufu
+gateway: { kopya: 1 }
+identity: { kopya: 1 }
+catalog: { kopya: 1 }
+reading: { kopya: 1 }
+social: { kopya: 1 }
+frontend: { kopya: 1 }
+
+seed:
+  enabled: true
+
+ingress:
+  enabled: false   # Docker Desktop'ta ingress controller yoksa: kubectl port-forward svc/frontend 3000:80
