@@ -4,7 +4,8 @@
 --   docker compose -f deploy/docker-compose.yml run --rm seed
 -- Ayrıntılar ve hacimler: db/seed/README.md
 --
--- * Saf SQL: generate_series + random(). setseed sayesinde her çalıştırmada aynı veri üretilir.
+-- * Saf SQL: generate_series + random(). setseed sayesinde her çalıştırmada aynı dağılım üretilir
+--   (satır işleme sırası plana bağlı olduğundan bazı sayılar birkaç yüz satır oynayabilir).
 -- * Hepsi TEK transaction'dır: hata olursa hiçbir şey yazılmaz. kullanici + okuyucu/yonetici
 --   satırları aynı transaction'da olduğu için tam katılım kontrolü (V001, COMMIT anında) geçer.
 -- * Boş katalog / okuyucu tablosu bekler; dolu bir veritabanında hata verip durur.
