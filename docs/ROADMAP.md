@@ -73,7 +73,7 @@ Mevcut bir migration dosyası düzenlenmez; değişiklik her zaman yeni dosyayla
 
 | # | Issue | Branch | Kapsam |
 |---|---|---|---|
-| 6 | Katalog tabloları | `db/6-katalog-semasi` | `Yazar`, `Yayinevi`, `Kitap`, `Tur`, `Kitap_Yazar`, `Kitap_Tur` DDL + UNIQUE/NOT NULL + FK kuralları (SET NULL / RESTRICT / ON UPDATE CASCADE) |
+| 6 | Katalog tabloları | `db/6-katalog-semasi` | `Yazar`, `Yayinevi`, `Kitap`, `Tur`, `Kitap_Yazar`, `Kitap_Tur` DDL + UNIQUE/NOT NULL + FK kuralları (SET NULL / RESTRICT / ON UPDATE CASCADE); `tur` oluşturulduktan sonra `kullanici_ilgi.tur_id` FK'sinin eklenmesi (bkz. `V001`) |
 | 7 | Sentetik veri üreticisi | `db/7-seed-verisi` | Katalog + kullanıcılar + takip/ilgi + **250.000+ `Okuma_Durumu`** satırı, review'lar, listeler; tek komutla yükleme |
 | 8 | İndeksler ve performans analizi | `db/8-indeks-analizi` | Rapordaki 6 indeks; indeksli/indekssiz `EXPLAIN ANALYZE` karşılaştırması (`db/analysis/`) |
 | 9 | Katalog servisi | `feature/9-catalog` | Başlık/yazar/tür arama + filtre + sayfalama, kitap detayı ("şu an okuyanlar" dahil), admin katalog CRUD; Kitap Ara, Kitap Detayı, Katalog Yönetimi sayfaları |
@@ -118,6 +118,7 @@ Mevcut bir migration dosyası düzenlenmez; değişiklik her zaman yeni dosyayla
 - Merge yöntemi: *squash merge*; branch merge sonrası silinir.
 - `db/` altındaki değişiklikler için PR açıklamasına çalıştırılan migration ve örnek sorgu eklenir.
 - Son rapor (`docs/`) ortak yazılır; herkes kendi issue'larının bölümünü yazar.
+- Veritabanı issue'larının kavramsal (ER) ve ilişkisel diyagramları `docs/diyagramlar/` altında, Mermaid ile tutulur (ör. [#2 kullanıcı ve roller](diyagramlar/kullanici-ve-roller.md)).
 
 ---
 
@@ -171,6 +172,8 @@ Aşağıdaki tablo bilgi amaçlıdır; **asıl kaynak sağ sütundaki dosyadır*
 | Npgsql | 10.0.4 | PostgreSQL bağlantısı |
 | Dapper | 2.1.66 | SQL sorgu sonuçlarını nesnelere eşleme |
 | Microsoft.AspNetCore.OpenApi | 10.0.15 | OpenAPI/Swagger belgesi |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | JWT doğrulama (gateway + servisler) |
+| BCrypt.Net-Next | 4.2.1 | Şifre özeti (identity) |
 | Yarp.ReverseProxy | 2.3.0 | API gateway |
 | dbup-postgresql | 7.0.1 | Migration çalıştırıcı |
 | xunit.v3 · xunit.runner.visualstudio | 4.0.3 · 4.0.1 | Testler (#13) |
@@ -205,7 +208,20 @@ docker compose -f deploy/docker-compose.yml up --build
 | http://localhost:15672 | RabbitMQ yönetim paneli (okuma / okuma) |
 | `localhost:5432` | PostgreSQL – veritabanı `okuma_listem`, kullanıcı/şifre `okuma` / `okuma` |
 
-Arayüzdeki giriş şimdilik geçicidir: kullanıcı adı yazıp rol seçerek girilir (gerçek giriş #3 ile gelecek).
+### Giriş ve kimlik (JWT)
+
+- Arayüzden **Kayıt ol** ile okuyucu hesabı açılır. Yönetici hesabı kayıt ekranından açılamaz; lokal ortamda identity servisi başlarken `admin` / `admin12345` yönetici hesabını kendisi oluşturur (`IlkYonetici__*` ayarları, yalnızca hesap yoksa).
+- Giriş yanıtındaki JWT her isteğe `Authorization: Bearer <token>` başlığıyla eklenir (`frontend/src/api/client.ts`). Token claim'leri: `sub` = `kullanici_id`, `unique_name` = kullanıcı adı, `rol` = `okuyucu` | `yonetici`. Süre: 8 saat.
+- **Gateway** token'ı doğrular: kayıt, giriş ve `/api/<servis>/ping` dışındaki tüm route'lar geçerli token ister; yoksa istek servise gitmeden 401 döner.
+- **Servisler** de token'ı doğrular (`AddOkumaDefaults` içinde, `src/Shared/OkumaListem.Shared/Kimlik.cs`). Bir uç noktayı korumak için `.RequireAuthorization()` ekleyin; kullanıcı kimliği: `user.KullaniciId()`. Yetki kararlarında rolü veritabanından okuyun (token verildikten sonra hesap silinmiş olabilir).
+- İmza anahtarı `Jwt__Anahtar` ayarıdır ve gateway ile tüm servislerde aynı olmalıdır. Development ortamında verilmezse sabit bir geliştirme anahtarı kullanılır; diğer ortamlarda zorunludur (Kubernetes Secret, #5).
+
+PowerShell ile denemek için:
+
+```powershell
+$t = (Invoke-RestMethod -Method Post http://localhost:8080/api/identity/giris -ContentType application/json -Body (@{ kullaniciAdi = "admin"; sifre = "admin12345" } | ConvertTo-Json)).token
+Invoke-RestMethod http://localhost:8080/api/identity/ben -Headers @{ Authorization = "Bearer $t" }
+```
 
 ### Tek bir servis üzerinde çalışırken
 

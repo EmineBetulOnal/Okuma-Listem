@@ -2,6 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
+COPY src/Shared/ src/Shared/
 COPY src/Gateway/ src/Gateway/
 RUN dotnet publish src/Gateway/OkumaListem.Gateway/OkumaListem.Gateway.csproj -c Release -o /app
 

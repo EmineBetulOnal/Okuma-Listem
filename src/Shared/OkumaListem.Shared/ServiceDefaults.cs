@@ -13,12 +13,13 @@ public static class ServiceDefaults
 {
     public const string ConnectionStringName = "OkumaListem";
 
-    /// <summary>Her servisin Program.cs'inde çağrılır: DB, health check, ProblemDetails, OpenAPI.</summary>
+    /// <summary>Her servisin Program.cs'inde çağrılır: DB, JWT doğrulama, health check, ProblemDetails, OpenAPI.</summary>
     public static WebApplicationBuilder AddOkumaDefaults(this WebApplicationBuilder builder)
     {
         builder.AddOkumaVeritabani();
 
         builder.Services.AddProblemDetails();
+        builder.AddOkumaKimlik();
         builder.Services.AddOpenApi();
         builder.Services.AddHealthChecks()
             .AddCheck<DbHealthCheck>("postgres", tags: ["ready"]);
@@ -56,6 +57,8 @@ public static class ServiceDefaults
     {
         app.UseExceptionHandler();
         app.UseStatusCodePages();
+        app.UseAuthentication();
+        app.UseAuthorization();
 
         app.MapHealthChecks("/health/live", new() { Predicate = _ => false });
         app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });

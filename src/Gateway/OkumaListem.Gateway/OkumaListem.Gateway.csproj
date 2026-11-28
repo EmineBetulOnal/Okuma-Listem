@@ -2,4 +2,8 @@
   <ItemGroup>
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Yalnızca JWT doğrulama ayarları (AddOkumaKimlik) için; gateway veritabanına bağlanmaz. -->
+    <ProjectReference Include="../../Shared/OkumaListem.Shared/OkumaListem.Shared.csproj" />
+  </ItemGroup>
 </Project>

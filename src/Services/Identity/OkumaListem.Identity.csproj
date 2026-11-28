@@ -2,4 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../Shared/OkumaListem.Shared/OkumaListem.Shared.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" />
+  </ItemGroup>
 </Project>
