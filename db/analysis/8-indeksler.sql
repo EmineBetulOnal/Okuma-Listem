@@ -17,7 +17,7 @@
 
 -- Görünürlük haritası ve istatistikler güncel olsun (index-only scan, doğru satır tahminleri).
 -- VACUUM transaction içinde çalışamadığı için BEGIN'den önce.
-VACUUM (ANALYZE) okuma_durumu, review, kitap, kitap_tur;
+VACUUM (ANALYZE) okuma_durumu, review, review_begeni, kitap, kitap_tur;
 
 BEGIN;
 
@@ -147,6 +147,13 @@ SELECT pg_temp.karsilastir(6, 'ix_kitap_tur_tur', 'Kitabı olmayan bir tür sili
     $q$SELECT EXISTS (SELECT 1 FROM kitap_tur WHERE tur_id = 0)$q$);
 
 -- ---------------------------------------------------------------------------
+-- 7. Ek: review_begeni (review_id) — rapordaki listede yok, uçtan uca denemede bulundu
+-- ---------------------------------------------------------------------------
+SELECT pg_temp.karsilastir(7, 'ix_review_begeni_review', 'Kitap Detayı: popüler kitabın en çok beğenilen 3 review''u',
+    format($q$SELECT r.review_id, (SELECT count(*) FROM review_begeni b WHERE b.review_id = r.review_id) AS begeni
+               FROM review r WHERE r.kitap_id = %s AND r.metin IS NOT NULL ORDER BY begeni DESC LIMIT 3$q$, :populer_kitap));
+
+-- ---------------------------------------------------------------------------
 -- Özet tablo
 -- ---------------------------------------------------------------------------
 \echo
@@ -163,7 +170,7 @@ SELECT no AS "#", indeks, senaryo,
 SELECT c.relname AS indeks, t.relname AS tablo, pg_size_pretty(pg_relation_size(c.oid)) AS boyut
   FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_class t ON t.oid = i.indrelid
  WHERE c.relname IN ('ix_okuma_durumu_kullanici_durum', 'ix_okuma_durumu_kitap_durum', 'ix_okuma_durumu_durum_tarih',
-                     'ix_review_kitap_puan', 'ix_kitap_baslik', 'ix_kitap_tur_tur')
+                     'ix_review_kitap_puan', 'ix_kitap_baslik', 'ix_kitap_tur_tur', 'ix_review_begeni_review')
  ORDER BY t.relname, c.relname;
 
 -- ---------------------------------------------------------------------------

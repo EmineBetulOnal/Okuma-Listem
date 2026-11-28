@@ -38,6 +38,10 @@ Popüler kitaplar çok daha sık okunuyor: en çok okunan kitabın 1.141 raf kay
 | 6 | `Kitap_Tur(tur_id)` | Kitabı olmayan bir tür silinirken RESTRICT denetimi | 1,09 ms | 0,02 ms | **72** | 162 → 2 | seq scan → index only scan |
 | | | Bir türün en yüksek puanlı 20 kitabı | 3,85 ms | 3,04 ms | 1,3 | 849 → 851 | seq scan → bitmap (kitap yine seq scan) |
 
+| 7 | *Ek:* `Review_Begeni(review_id)` | Kitap Detayı: popüler kitabın en çok beğenilen 3 review'u (189 review) | 605 ms | 1,8 ms | **337** | 128.378 → 636 | 189 × seq scan → index only scan |
+
+**7. satır rapordaki listede yoktu**, uçtan uca denemede bulundu: en popüler kitabın detay sayfası 0,6 s, aynı kitabın review listesi (#12, beğeniye göre sıralı) 0,9 s sürüyordu. `review_begeni` PK'si `(kullanici_id, review_id)` `review_id` ile başlamadığı için her review'un beğeni sayısı tablonun tamamı taranarak hesaplanıyordu. İndeks V290'a eklendi (1,8 MB).
+
 İndeks boyutları: `ix_okuma_durumu_durum_tarih` 4,4 MB · `ix_okuma_durumu_kitap_durum` 3,4 MB · `ix_okuma_durumu_kullanici_durum` 2,4 MB · `ix_review_kitap_puan` 1,2 MB · `ix_kitap_tur_tur` 272 kB · `ix_kitap_baslik` 240 kB. Toplam ~12 MB; `okuma_durumu` tablosunun kendisi 19 MB.
 
 ### Uygulama düzeyinde: Kitap Ara "en çok okunan" sıralaması

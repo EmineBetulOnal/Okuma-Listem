@@ -21,3 +21,9 @@ CREATE INDEX ix_okuma_durumu_durum_tarih ON okuma_durumu (durum, guncelleme_tari
 -- Not: V201'deki ix_review_kitap (kitap_id) bu indeksin ön ekidir, yani artık gereksizdir. Silinmesi
 -- okuma modülünün (Erhan) kararı olduğu için burada dokunulmadı.
 CREATE INDEX ix_review_kitap_puan ON review (kitap_id, puan);
+
+-- Ek indeks (rapordaki listede yok, uçtan uca denemede bulundu): review başına beğeni sayısı.
+-- PK (kullanici_id, review_id) review_id ile başlamadığı için "bu review'u kaç kişi beğendi?" sorusu
+-- review_begeni'yi baştan sona tarıyordu. En popüler kitabın detayında öne çıkan review'lar (#9) ve
+-- kitabın review listesi (#12, beğeniye göre sıralı) 189 review × tam tarama ile ~600–900 ms sürüyordu.
+CREATE INDEX ix_review_begeni_review ON review_begeni (review_id);
