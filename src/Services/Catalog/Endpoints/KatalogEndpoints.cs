@@ -103,25 +103,52 @@ public static class KatalogEndpoints
         boyut = Math.Clamp(boyut, 1, EnBuyukSayfa);
 
         // Sıralama ifadesi kullanıcı girdisinden değil, sabit listeden gelir (SQL enjeksiyonu yok).
+        // {0} = tablo takma adı (iç sorguda "a", dış sorguda "s").
         var orderBy = siralama switch
         {
-            null or "" or "baslik" => "k.baslik, k.kitap_id",
-            "puan" => "k.ortalama_puan DESC NULLS LAST, review_sayisi DESC, k.kitap_id",
-            "populer" => "okur_sayisi DESC, k.kitap_id",
-            "yeni" => "k.yayin_yili DESC NULLS LAST, k.kitap_id",
+            null or "" or "baslik" => "{0}.baslik, {0}.kitap_id",
+            "puan" => "{0}.ortalama_puan DESC NULLS LAST, {0}.kitap_id",
+            "populer" => "{0}.okur_sirasi DESC, {0}.kitap_id",
+            "yeni" => "{0}.yayin_yili DESC NULLS LAST, {0}.kitap_id",
             _ => null,
         };
         if (orderBy is null)
             return Oturum.Hata(StatusCodes.Status400BadRequest, "Sıralama baslik, puan, populer ya da yeni olmalı.");
 
+        // "En çok okunan" sıralaması filtreye uyan TÜM kitapların okur sayısını ister. Kitap başına ilişkili
+        // alt sorgu (20.000 × okuma_durumu taraması) 2 dakika sürüyordu; okur sayıları tek geçişte gruplanır
+        // (db/analysis/8-indeksler.md). Diğer sıralamalarda bu gruplama hiç yapılmaz.
+        var populer = siralama == "populer";
+        var okurKaynagi = populer
+            ? "LEFT JOIN (SELECT kitap_id, count(*)::int AS n FROM okuma_durumu GROUP BY kitap_id) o USING (kitap_id)"
+            : "";
+
         // ISBN tireli/boşluklu yazılabilir; karşılaştırma tiresiz yapılır.
         var isbn = Oturum.Bosa(ara)?.Replace("-", "").Replace(" ", "").ToUpperInvariant();
 
+        // 1. adım (sayfa): filtre + sıralama + toplam; yalnızca sıralama anahtarları.
+        // 2. adım: yalnızca o sayfadaki (en fazla 100) kitap için yazar, tür ve sayılar.
         await using var conn = await db.OpenAsync(ct);
         var satirlar = (await conn.QueryAsync<KitapSatiri>(
             $"""
-            SELECT count(*) OVER () AS toplam,
-                   k.kitap_id, k.baslik, k.isbn, k.yayin_yili::int AS yayin_yili, k.sayfa_sayisi,
+            WITH sayfa AS (
+                SELECT count(*) OVER () AS toplam, a.*
+                  FROM (SELECT k.kitap_id, k.baslik, k.ortalama_puan, k.yayin_yili,
+                               {(populer ? "coalesce(o.n, 0)" : "0")} AS okur_sirasi
+                          FROM kitap k
+                          {okurKaynagi}
+                         WHERE (@desen::text IS NULL OR k.baslik ILIKE @desen OR k.isbn = @isbn)
+                           AND (@yazarDesen::text IS NULL OR EXISTS (
+                                    SELECT 1 FROM kitap_yazar ky JOIN yazar yz USING (yazar_id)
+                                     WHERE ky.kitap_id = k.kitap_id AND yz.ad_soyad ILIKE @yazarDesen))
+                           AND (@turId::int IS NULL OR EXISTS (
+                                    SELECT 1 FROM kitap_tur kt WHERE kt.kitap_id = k.kitap_id AND kt.tur_id = @turId))
+                           AND (@yayineviId::int IS NULL OR k.yayinevi_id = @yayineviId)
+                           AND (@enAzPuan::numeric IS NULL OR k.ortalama_puan >= @enAzPuan)) a
+                 ORDER BY {string.Format(orderBy, "a")}
+                 LIMIT @boyut OFFSET @atla
+            )
+            SELECT s.toplam, k.kitap_id, k.baslik, k.isbn, k.yayin_yili::int AS yayin_yili, k.sayfa_sayisi,
                    ye.ad AS yayinevi, k.ortalama_puan,
                    ARRAY(SELECT yz.ad_soyad FROM kitap_yazar ky JOIN yazar yz USING (yazar_id)
                           WHERE ky.kitap_id = k.kitap_id ORDER BY ky.sira, yz.ad_soyad) AS yazarlar,
@@ -129,18 +156,10 @@ public static class KatalogEndpoints
                           WHERE kt.kitap_id = k.kitap_id ORDER BY t.ad) AS turler,
                    (SELECT count(*)::int FROM review r WHERE r.kitap_id = k.kitap_id) AS review_sayisi,
                    (SELECT count(*)::int FROM okuma_durumu od WHERE od.kitap_id = k.kitap_id) AS okur_sayisi
-              FROM kitap k
+              FROM sayfa s
+              JOIN kitap k USING (kitap_id)
               LEFT JOIN yayinevi ye USING (yayinevi_id)
-             WHERE (@desen::text IS NULL OR k.baslik ILIKE @desen OR k.isbn = @isbn)
-               AND (@yazarDesen::text IS NULL OR EXISTS (
-                        SELECT 1 FROM kitap_yazar ky JOIN yazar yz USING (yazar_id)
-                         WHERE ky.kitap_id = k.kitap_id AND yz.ad_soyad ILIKE @yazarDesen))
-               AND (@turId::int IS NULL OR EXISTS (
-                        SELECT 1 FROM kitap_tur kt WHERE kt.kitap_id = k.kitap_id AND kt.tur_id = @turId))
-               AND (@yayineviId::int IS NULL OR k.yayinevi_id = @yayineviId)
-               AND (@enAzPuan::numeric IS NULL OR k.ortalama_puan >= @enAzPuan)
-             ORDER BY {orderBy}
-             LIMIT @boyut OFFSET @atla
+             ORDER BY {string.Format(orderBy, "s")}
             """,
             new
             {
