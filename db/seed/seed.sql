@@ -416,8 +416,9 @@ END $$;
 
 COMMIT;
 
--- Toplu yüklemeden sonra planlayıcı istatistikleri.
-ANALYZE;
+-- Toplu yüklemeden sonra planlayıcı istatistikleri ve görünürlük haritası (index-only scan için;
+-- yoksa ilk otomatik VACUUM çalışana kadar sayaç sorguları tabloya da gider).
+VACUUM (ANALYZE);
 
 -- Öneri MV'si (#14): seed olay üretmez, worker tetiklenmez; elle yenilenir.
 SELECT CASE WHEN to_regproc('fn_oneri_mv_yenile') IS NOT NULL THEN 'oneri_mv yenileniyor…' ELSE 'oneri_mv yok, atlandı' END AS oneri;
