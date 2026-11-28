@@ -37,7 +37,6 @@ Popüler kitaplar çok daha sık okunuyor: en çok okunan kitabın 1.141 raf kay
 | | | İçerik araması `ILIKE '%bahçe%'` | 7,64 ms | 7,38 ms | 1,0 | 687 → 687 | seq scan → seq scan |
 | 6 | `Kitap_Tur(tur_id)` | Kitabı olmayan bir tür silinirken RESTRICT denetimi | 1,09 ms | 0,02 ms | **72** | 162 → 2 | seq scan → index only scan |
 | | | Bir türün en yüksek puanlı 20 kitabı | 3,85 ms | 3,04 ms | 1,3 | 849 → 851 | seq scan → bitmap (kitap yine seq scan) |
-
 | 7 | *Ek:* `Review_Begeni(review_id)` | Kitap Detayı: popüler kitabın en çok beğenilen 3 review'u (189 review) | 605 ms | 1,8 ms | **337** | 128.378 → 636 | 189 × seq scan → index only scan |
 
 **7. satır rapordaki listede yoktu**, uçtan uca denemede bulundu: en popüler kitabın detay sayfası 0,6 s, aynı kitabın review listesi (#12, beğeniye göre sıralı) 0,9 s sürüyordu. `review_begeni` PK'si `(kullanici_id, review_id)` `review_id` ile başlamadığı için her review'un beğeni sayısı tablonun tamamı taranarak hesaplanıyordu. İndeks V290'a eklendi (1,8 MB).
