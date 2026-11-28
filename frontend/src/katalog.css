@@ -49,3 +49,9 @@
 .tur-secimi label { flex-direction: row; align-items: center; gap: 0.3rem; font-size: 0.85rem; }
 .tablo tr.secili td { background: #f1efe9; }
 .tablo td.islem { white-space: nowrap; text-align: right; }
+
+/* #10 İstatistik Raporları */
+.yatay-cubuk { display: flex; align-items: center; gap: 0.5rem; }
+.yatay-cubuk .cubuk { flex: 1; background: #ecebe7; border-radius: 3px; height: 8px; overflow: hidden; }
+.yatay-cubuk .cubuk span { display: block; height: 100%; background: #4f6b6b; }
+.yatay-cubuk > span:last-child { min-width: 4rem; text-align: right; font-variant-numeric: tabular-nums; }

@@ -17,6 +17,7 @@ import Onerilerim from './pages/okuma/Onerilerim'
 import KullaniciYonetimi from './pages/yonetim/KullaniciYonetimi'
 import KitapAra from './pages/katalog/KitapAra'
 import KatalogYonetimi from './pages/yonetim/KatalogYonetimi'
+import IstatistikRaporlari from './pages/yonetim/IstatistikRaporlari'
 
 // Hazır olan menü sayfaları. Burada olmayan menü öğeleri "yapım aşamasında" sayfasını gösterir.
 const sayfalar: Record<string, ReactElement> = {
@@ -29,6 +30,7 @@ const sayfalar: Record<string, ReactElement> = {
   '/yonetim/moderasyon': <Moderasyon />,
   '/yonetim/kullanicilar': <KullaniciYonetimi />,
   '/yonetim/katalog': <KatalogYonetimi />,
+  '/yonetim/istatistik': <IstatistikRaporlari />,
 }
 
 export default function App() {

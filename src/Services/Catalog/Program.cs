@@ -25,7 +25,9 @@ api.MapGet("/ping", async (Db db, CancellationToken ct) =>
 // Kitap Ara, Kitap Detayı: oturum açmış her kullanıcı (okuyucu ve yönetici).
 api.MapGroup("").RequireAuthorization().AddEndpointFilter(Oturum.Filtre).MapKatalog();
 
-// Katalog Yönetimi: yalnızca yönetici (rol veritabanından okunur).
-api.MapGroup("").RequireAuthorization().AddEndpointFilter(Oturum.YoneticiFiltre).MapKatalogYonetimi();
+// Katalog Yönetimi (#9) ve İstatistik Raporları (#10): yalnızca yönetici (rol veritabanından okunur).
+api.MapGroup("").RequireAuthorization().AddEndpointFilter(Oturum.YoneticiFiltre)
+    .MapKatalogYonetimi()
+    .MapIstatistik();
 
 app.Run();
