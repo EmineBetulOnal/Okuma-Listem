@@ -188,7 +188,8 @@ WITH yeni AS (
            (SELECT sifre_hash FROM ayar),
            ad || ' ' || soyad,
            p.kayit,
-           CASE WHEN random() < 0.92 THEN p.kayit + (1 - power(random(), 3) * (1 - p.aktiflik)) * (now() - p.kayit) END
+           -- Son giriş: hiç giriş yapmamış hesaplar (NULL) yalnızca pasif okurlar arasında.
+           CASE WHEN p.aktiflik > 0.05 OR random() < 0.7 THEN p.kayit + (1 - power(random(), 3) * (1 - p.aktiflik)) * (now() - p.kayit) END
       FROM okur_profil p
      CROSS JOIN LATERAL (SELECT pg_temp.sec(i.ad, random()) ad, pg_temp.sec(i.soyad, random()) soyad, p.n FROM isimler i) x
      ORDER BY p.n
