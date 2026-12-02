@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIL372 Son Rapor – Okuma Listem</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+  :root { --mur: #2c3e46; --acik: #eef4f7; --cizgi: #d6dcdf; --vurgu: #8a6d1e; }
+  * { box-sizing: border-box; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #1d2a30; margin: 0; }
+  main { max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 17pt; color: var(--mur); margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid var(--mur); break-before: page; }
+  h1.ilk { break-before: auto; }
+  h2 { font-size: 13pt; color: var(--mur); margin: 14pt 0 5pt; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  li { margin-bottom: 2pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9.5pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid var(--cizgi); padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: var(--acik); font-weight: 700; }
+  td.s, th.s { text-align: right; white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: #f3f5f6; padding: 0 2pt; border-radius: 2px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.6pt; line-height: 1.35; background: #f6f8f9; border: 1px solid var(--cizgi); border-left: 3px solid var(--mur); padding: 6pt 8pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  figure { margin: 6pt 0 10pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid var(--cizgi); }
+  figure.ekran img { max-height: 92mm; }
+  figcaption { font-size: 9pt; color: #4a5a61; margin-top: 3pt; }
+  .not { background: #fff8ea; border-left: 3px solid var(--vurgu); padding: 5pt 8pt; margin: 4pt 0 9pt; font-size: 9.8pt; }
+  .kucuk { font-size: 9pt; color: #4a5a61; }
+  .kapak { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
+  .kapak .ust { font-size: 11pt; letter-spacing: .06em; color: #4a5a61; }
+  .kapak h1 { break-before: auto; border: 0; font-size: 26pt; margin: 6pt 0 2pt; }
+  .kapak .alt { font-size: 14pt; color: #4a5a61; margin-bottom: 26pt; }
+  .kapak table { width: 75%; font-size: 10.5pt; }
+  .icindekiler { columns: 2; column-gap: 12mm; font-size: 10pt; }
+  .icindekiler div { break-inside: avoid; }
+  .iki { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .iki figure { margin: 2pt 0 6pt; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============================== KAPAK ============================== -->
+<section class="kapak">
+  <div class="ust">TOBB ETÜ · BİLGİSAYAR MÜHENDİSLİĞİ · BIL372 VERİTABANI SİSTEMLERİ</div>
+  <h1>Okuma Listem</h1>
+  <div class="alt">Sosyal Okuma Platformu · Son Rapor</div>
+  <table>
+    <tr><th>Ad Soyad</th><th>Öğrenci No</th><th>E-posta</th></tr>
+    <tr><td>Burak Bingöl</td><td>241101047</td><td>b.bingol@etu.edu.tr</td></tr>
+    <tr><td>Emine Betül Önal</td><td>241101030</td><td>eminebetulonal@etu.edu.tr</td></tr>
+    <tr><td>Erhan Hıdır Mersin</td><td>241101002</td><td>emersin@etu.edu.tr</td></tr>
+  </table>
+  <p class="kucuk" style="margin-top:14pt">Teslim: 3 Aralık 2026 · Kaynak kod ve tüm tasarım dosyaları: <code>github.com/EmineBetulOnal/Okuma-Listem</code></p>
+  <p class="kucuk">VTYS: PostgreSQL 16 · Uygulama: üç katmanlı web uygulaması (React · ASP.NET Core / .NET 10 · PostgreSQL)</p>
+</section>
+
+<h1 class="ilk" style="break-before: page">İçindekiler</h1>
+<div class="icindekiler">
+  <div><b>1. Gerçek dünya probleminin tanımı</b></div>
+  <div><b>2. Gereksinim analizi</b><br>2.1 Mevcut sistem · 2.2 İhtiyaç · 2.3 Fonksiyonel gereksinimler · 2.4 Fonksiyonel olmayan gereksinimler</div>
+  <div><b>3. Kavramsal tasarım (EER)</b><br>3.1 EER diyagramı · 3.2 Varlıklar ve nitelikler · 3.3 İlişkiler ve yapısal kısıtlar · 3.4 Ara rapordan bu yana değişenler</div>
+  <div><b>4. Mantıksal tasarım ve şema diyagramları</b><br>4.1 EER'den ilişkisel modele geçiş · 4.2 Şema diyagramı · 4.3 İlişkisel şema · 4.4 Normalizasyon</div>
+  <div><b>5. Tasarımın uyarlanması</b><br>5.1 Mimari ve veritabanı erişimi · 5.2 Yazılım ve donanım ortamı, VTYS · 5.3 Tabloların oluşturulması · 5.4 Roller ve yetkiler · 5.5 Trigger'lar · 5.6 Görüntüler (view) · 5.7 Veri yükleme · 5.8 İndeksler · 5.9 Sorgu tasarımları ve maliyet analizi · 5.10 Transaction yönetimi · 5.11 Olaylar ve worker</div>
+  <div><b>6. Uygulama programı tanıtımı ve örnek kullanım</b></div>
+  <div><b>7. Sonuç</b></div>
+  <div><b>8. Referanslar</b></div>
+  <div><b>Ek A.</b> Görev dağılımı · <b>Ek B.</b> Çalıştırma</div>
+</div>
+
+<!-- ============================== 1 ============================== -->
+<h1>1. Gerçek Dünya Probleminin Tanımı</h1>
+<p><b>Okuma Listem</b>, okurların kitaplarını takip ettiği, değerlendirdiği ve kendisine benzeyen okurlardan öneri aldığı bir sosyal okuma platformudur. Okur her kitabı bir <i>rafa</i> koyar: <i>Okunacak (TBR)</i>, <i>Şu an okunuyor</i>, <i>Bitirildi</i> veya <i>Yarım bırakıldı (DNF)</i>. Bitirdiği kitaplara 1–5 arası puan verip review yazar. Sıralı okuma listeleri oluşturur, diğer okurları takip eder, yıllık okuma hedefi koyar. Sistem de okurun ilgi türlerine ve okuma geçmişine bakarak benzer okurların yüksek puan verdiği, okurun henüz rafına eklemediği kitapları skorlayarak önerir. Yöneticiler kataloğu (kitap, yazar, tür, yayınevi) yönetir, uygunsuz review'ları kaldırır ve okuma istatistiklerini raporlar.</p>
+<p><b>Miniworld seçim gerekçesi.</b> Proje rehberindeki ölçütlere göre:</p>
+<ul>
+  <li><b>B2C ve yüksek veri hacmi:</b> Son kullanıcıya hizmet veren bir platformdur. Okurun her raf hareketi, review'u, beğenisi ve liste işlemi yeni bir kayıt üretir. Ana işlem tablosu <code>Okuma_Durumu</code>, sentetik veriyle <b>280.259 satıra</b> yüklendi (rehberin alt sınırı 250.000).</li>
+  <li><b>Başarılı bir gerçek örnek:</b> Goodreads ve StoryGraph gibi platformlar aynı alanda milyonlarca kullanıcıya hizmet veriyor.</li>
+  <li><b>Zengin ilişki yapısı:</b> Ayrık ve tam özelleşme (Kullanıcı → Okuyucu / Yönetici), özyinelemeli M:N ilişki (Takip), ilişki nitelikleri taşıyan M:N ilişkiler (Okuyor, Listede), zayıf varlık (Okuma Hedefi) ve türetilmiş nitelik (ortalama puan) EER modellemesinin hemen tüm yapılarını gerektiriyor.</li>
+  <li><b>Gerçek transaction ihtiyacı:</b> "Kitabı bitir ve değerlendir" gibi işlemler birbirine bağlı birden çok tabloyu birlikte değiştiriyor. Biri başarısız olursa hiçbirinin kalmaması gerekiyor.</li>
+</ul>
+
+<!-- ============================== 2 ============================== -->
+<h1>2. Gereksinim Analizi</h1>
+<h2>2.1 Mevcut sistem</h2>
+<p>En yaygın örnek <b>Goodreads</b>'tir. Kitap kataloğu, raflar (okunacak / okunuyor / okundu), puan ve review, arkadaş takibi ve yıllık okuma hedefi (Reading Challenge) sunar. Eksik bulduğumuz noktalar:</p>
+<ul>
+  <li>Yarım bırakılan kitaplar (DNF) için yerleşik bir durum yoktur. Okur bunu ancak kendi açtığı özel bir rafla ifade edebilir, bu yüzden "en çok yarım bırakılan kitaplar" gibi analizler yapılamaz.</li>
+  <li>Önerilerin hangi okur benzerliğine dayandığı kullanıcıya gösterilmez. Skor ve "bunu öneren benzer okur sayısı" görünmez.</li>
+  <li>Bir kitabı okumaya başlama ve bitirme tarihleri ile bu tarihlerden hesaplanan istatistikler sınırlıdır.</li>
+</ul>
+<h2>2.2 İhtiyaç</h2>
+<p>Okurun her kitap için okuma durumunu (DNF dahil) ve tarihlerini kaydeden, review ve beğenileri tutan, tür ilgisi ve okur benzerliğine dayanan <b>açıklanabilir, skorlu</b> öneri üreten bir sistem. Yönetici tarafında katalog yönetimi, moderasyon ve okuma davranışı raporları (popülerlik, DNF oranı, tür bazında okuma, aktif okurlar).</p>
+<h2>2.3 Fonksiyonel gereksinimler</h2>
+<table>
+  <tr><th style="width:5%">#</th><th>Gereksinim</th><th style="width:22%">Karşılayan menü</th></tr>
+  <tr><td>G1</td><td>Kullanıcı kayıt olur, giriş yapar, profilini düzenler, şifresini değiştirir.</td><td>Giriş / Kayıt, Profilim</td></tr>
+  <tr><td>G2</td><td>Kullanıcı kitapları başlık, yazar ve türe göre arar, filtreler ve sayfalı listeler.</td><td>Kitap Ara</td></tr>
+  <tr><td>G3</td><td>Okur her kitap için dört durumdan birini seçer: TBR, okunuyor, bitirildi, DNF.</td><td>Kütüphanem, Kitap Detayı</td></tr>
+  <tr><td>G4</td><td>Başlama ve bitiş tarihleri ile son durum değişikliğinin zamanı saklanır; profil istatistikleri bunlardan hesaplanır.</td><td>Kütüphanem, Profilim</td></tr>
+  <tr><td>G5</td><td>Okur bir kitaba en fazla bir review ve 1–5 arası puan verir; başkalarının review'larını beğenir.</td><td>Kitap Detayı, Review'larım</td></tr>
+  <tr><td>G6</td><td>Okur okuma listeleri oluşturur, kitap ekler/çıkarır, sıralar, listeyi gizli/açık yapar.</td><td>Okuma Listelerim</td></tr>
+  <tr><td>G7</td><td>Okur ilgi türlerini seçer, diğer okurları takip eder, takip ettiklerinin son okumalarını ve review'larını akışta görür.</td><td>Sosyal</td></tr>
+  <tr><td>G8</td><td>Okur yıllık okuma hedefi (kitap ve/veya sayfa) koyar ve ilerlemesini görür.</td><td>Sosyal, Profilim</td></tr>
+  <tr><td>G9</td><td>Sistem, benzer okurların yüksek puan verdiği ve okurun henüz rafına eklemediği kitapları skorlayarak önerir.</td><td>Önerilerim</td></tr>
+  <tr><td>G10</td><td>Yönetici kataloğu (kitap, yazar, tür, yayınevi) yönetir, review moderasyonu yapar, kullanıcı hesaplarını siler.</td><td>Yönetici menüsü</td></tr>
+  <tr><td>G11</td><td>Yönetici istatistik raporlarını görür: en popüler kitaplar, en yüksek DNF oranı, tür bazında okuma, en aktif okurlar.</td><td>İstatistik Raporları</td></tr>
+</table>
+<p class="kucuk">G8 (okuma hedefi) ara raporda yoktu. Gereksinim analizini tamamlarken eklendi ve modele <code>Okuma_Hedefi</code> zayıf varlığı olarak girdi.</p>
+<h2>2.4 Fonksiyonel olmayan gereksinimler</h2>
+<ul>
+  <li><b>Veri tutarlılığı:</b> Birden çok tabloyu değiştiren işlemler tek transaction'da yapılır. Kısıtlar (CHECK, UNIQUE, FK) veritabanında tanımlıdır; uygulama hatası bile tutarsız veri bırakamaz.</li>
+  <li><b>Güvenlik:</b> Şifreler BCrypt özeti olarak saklanır. Rol bazlı erişim hem uygulamada (JWT + veritabanından okunan rol) hem veritabanında (<code>rol_admin</code>, <code>rol_okuyucu</code>, GRANT/REVOKE) tanımlıdır.</li>
+  <li><b>Performans:</b> Etkileşimli sayfalar 280 bin okuma kaydıyla 100 ms'nin altında yanıt vermelidir. Bunun için indeksler ve öneriler için materialized view kullanılır (Bölüm 5.8–5.9).</li>
+  <li><b>Gizlilik:</b> Profilini gizleyen okurun rafları, listeleri ve istatistikleri yalnızca kendisine görünür.</li>
+  <li><b>Taşınabilirlik:</b> Tüm sistem tek komutla (<code>docker compose up</code>) çalışır. Dağıtım için Kubernetes / Helm paketi vardır.</li>
+</ul>
+
+<!-- ============================== 3 ============================== -->
+<h1>3. Kavramsal Tasarım (EER)</h1>
+<p>Model <b>10 varlık</b> (biri zayıf varlık) ve <b>12 ilişkiden</b> oluşur. Merkezde OKUYUCU ve KİTAP vardır: okurun bütün etkinlikleri (rafa koyma, review, liste, beğeni) bu iki varlık arasında kurulur. KULLANICI üst sınıfı, OKUYUCU ve YÖNETİCİ alt sınıflarına <b>ayrık (d) ve tam</b> katılımla özelleşir. TAKİP, OKUYUCU üzerinde özyinelemeli bir ilişkidir. OKUMA HEDEFİ, OKUYUCU'ya HEDEF KOYAR tanımlayıcı ilişkisiyle bağlı zayıf bir varlıktır.</p>
+<figure>
+  <img src="eer.svg" alt="Okuma Listem EER diyagramı">
+  <figcaption>Şekil 1. Okuma Listem EER diyagramı (Chen gösterimi). Yer darlığı nedeniyle her varlığın anahtar ve önemli nitelikleri çizildi; tam nitelik listesi Tablo 1'dedir.</figcaption>
+</figure>
+
+<h2>3.2 Varlıklar ve nitelikler</h2>
+<table>
+  <tr><th style="width:17%">Varlık</th><th>Nitelikler (<u>altı çizili</u> = anahtar, <i>italik</i> = türetilmiş)</th></tr>
+  <tr><td>KULLANICI</td><td><u>kullanici_id</u>, <u>kullanici_adi</u>, <u>eposta</u>, sifre_hash, ad_soyad, kayit_tarihi, son_giris</td></tr>
+  <tr><td>OKUYUCU ⊂ KULLANICI</td><td>biyografi, profil_gizli</td></tr>
+  <tr><td>YÖNETİCİ ⊂ KULLANICI</td><td>atanma_tarihi</td></tr>
+  <tr><td>KİTAP</td><td><u>kitap_id</u>, <u>isbn</u>, baslik, yayin_yili, sayfa_sayisi, dil, aciklama, <i>ortalama_puan</i>, eklenme_tarihi</td></tr>
+  <tr><td>YAZAR</td><td><u>yazar_id</u>, ad_soyad, dogum_yili, ulke, biyografi</td></tr>
+  <tr><td>YAYINEVİ</td><td><u>yayinevi_id</u>, <u>ad</u>, sehir, web_sitesi</td></tr>
+  <tr><td>TÜR</td><td><u>tur_id</u>, <u>ad</u>, aciklama</td></tr>
+  <tr><td>REVIEW</td><td><u>review_id</u>, puan, metin, olusturma_tarihi, guncelleme_tarihi</td></tr>
+  <tr><td>OKUMA LİSTESİ</td><td><u>liste_id</u>, ad, aciklama, gizli, olusturma_tarihi</td></tr>
+  <tr><td>OKUMA HEDEFİ (zayıf)</td><td>yil (kısmi anahtar), hedef_kitap, hedef_sayfa</td></tr>
+</table>
+<p class="kucuk">Tablo 1. Varlıklar ve nitelikleri. REVIEW, beğenilebildiği için (BEĞENDİ ilişkisi) kendi kimliği olan bir varlık olarak modellendi; OKUYOR gibi bir ilişki niteliği olsaydı beğeni ilişkisi kurulamazdı.</p>
+
+<h2>3.3 İlişkiler ve yapısal kısıtlar</h2>
+<table>
+  <tr><th style="width:15%">İlişki</th><th style="width:22%">Varlıklar</th><th style="width:9%">Kard.</th><th>Katılım ve ilişki nitelikleri</th></tr>
+  <tr><td>(özelleşme)</td><td>Kullanıcı → Okuyucu, Yönetici</td><td>ISA</td><td>Ayrık (d) ve tam: her kullanıcı tam olarak bir alt sınıftadır.</td></tr>
+  <tr><td>YAZDI</td><td>Yazar – Kitap</td><td>M:N</td><td>Kitap tam katılım (her kitabın en az bir yazarı var). Nitelik: sira (kapaktaki yazar sırası).</td></tr>
+  <tr><td>YAYINLADI</td><td>Yayınevi – Kitap</td><td>1:N</td><td>Kitap kısmi katılım: yayınevi bilinmeyebilir.</td></tr>
+  <tr><td>TÜRÜ</td><td>Kitap – Tür</td><td>M:N</td><td>Kitap tam katılım: her kitap en az bir türdedir.</td></tr>
+  <tr><td>OKUYOR</td><td>Okuyucu – Kitap</td><td>M:N</td><td>Nitelikler: durum (TBR / okunuyor / bitirildi / DNF), baslama_tarihi, bitis_tarihi, eklenme_tarihi, guncelleme_tarihi.</td></tr>
+  <tr><td>PAYLAŞTI</td><td>Okuyucu – Review</td><td>1:N</td><td>Review tam katılım: her review'un bir yazarı var.</td></tr>
+  <tr><td>HAKKINDA</td><td>Review – Kitap</td><td>N:1</td><td>Review tam katılım. Ek kısıt: bir okur bir kitaba en fazla bir review yazar.</td></tr>
+  <tr><td>BEĞENDİ</td><td>Okuyucu – Review</td><td>M:N</td><td>Nitelik: begeni_tarihi. Okur kendi review'unu beğenemez (uygulama kuralı).</td></tr>
+  <tr><td>SAHİP</td><td>Okuyucu – Okuma Listesi</td><td>1:N</td><td>Liste tam katılım.</td></tr>
+  <tr><td>LİSTEDE</td><td>Okuma Listesi – Kitap</td><td>M:N</td><td>Nitelikler: sira, eklenme_tarihi. Bir listede her sıra numarası bir kez kullanılır.</td></tr>
+  <tr><td>İLGİ</td><td>Okuyucu – Tür</td><td>M:N</td><td>İki taraf da kısmi. Nitelik: eklenme_tarihi.</td></tr>
+  <tr><td>TAKİP</td><td>Okuyucu – Okuyucu</td><td>M:N</td><td>Özyinelemeli; roller: takip eden, takip edilen. Nitelik: takip_tarihi. Okur kendini takip edemez.</td></tr>
+  <tr><td>HEDEF KOYAR</td><td>Okuyucu – Okuma Hedefi</td><td>1:N</td><td>Tanımlayıcı ilişki; Okuma Hedefi tam katılım. Bir okur her yıl için en fazla bir hedef koyar.</td></tr>
+</table>
+
+<h2>3.4 Ara rapordan bu yana değişenler</h2>
+<p>Uygulama geliştirilirken modelde aşağıdaki değişiklikler yapıldı. Her birinin gerekçesi:</p>
+<table>
+  <tr><th style="width:30%">Değişiklik</th><th>Gerekçe</th></tr>
+  <tr><td>OKUMA HEDEFİ zayıf varlığı eklendi</td><td>Yıllık okuma hedefi (G8). Kendi başına anahtarı yok; okuyucu + yıl ile belirlenir.</td></tr>
+  <tr><td>OKUYOR'a <code>baslama_tarihi</code>, <code>bitis_tarihi</code>, <code>eklenme_tarihi</code> eklendi</td><td>Yıllık istatistikler bitiş gününe, popülerlik raporu rafa eklenme gününe, sosyal akış son değişikliğe göre hesaplanıyor; tek bir tarih yetmiyordu.</td></tr>
+  <tr><td><code>Yonetici.yetki_seviyesi</code> yerine <code>atanma_tarihi</code></td><td>Tek bir yönetici rolü yeterli oldu; yetki seviyesi hiçbir kararda kullanılmıyordu.</td></tr>
+  <tr><td>Yazar: <code>ad, soyad, dogum_tarihi</code> → <code>ad_soyad, dogum_yili, biyografi</code></td><td>Tek adlı ve takma adlı yazarlar (ör. "Homeros"); çoğu yazar için yalnızca doğum yılı biliniyor.</td></tr>
+  <tr><td><code>Okuma_Listesi.herkese_acik</code> → <code>gizli</code></td><td>Varsayılanı "açık" olan bir bayrak; profil gizliliğiyle aynı adlandırma.</td></tr>
+  <tr><td><code>Oneri_View</code>'a ek olarak <code>Oneri_MV</code> (materialized view)</td><td>Ölçümde view okur başına ~14–37 ms, MV 0,05–0,5 ms sürdü (Bölüm 5.9). MV'yi arka plandaki worker tazeliyor.</td></tr>
+  <tr><td><code>Kitap.ortalama_puan</code> için REVOKE yerine sütun düzeyinde GRANT + SECURITY DEFINER trigger</td><td>Okuyucu rolü <code>kitap</code> tablosuna hiç yazamıyor; ortalamayı yalnızca trigger, kendi sahibinin yetkisiyle güncelliyor (Bölüm 5.5).</td></tr>
+  <tr><td>Teknik tablolar: <code>Olay_Kutusu</code>, <code>Oneri_MV_Durum</code></td><td>İş verisi değil: transactional outbox (Bölüm 5.11) ve MV'nin son yenilenme zamanı.</td></tr>
+</table>
+
+<!-- ============================== 4 ============================== -->
+<h1>4. Mantıksal Tasarım ve Şema Diyagramları</h1>
+<h2>4.1 EER'den ilişkisel modele geçiş</h2>
+<p>Elmasri &amp; Navathe'nin eşleme algoritması adım adım uygulandı:</p>
+<table>
+  <tr><th style="width:28%">Adım</th><th>Uygulama</th></tr>
+  <tr><td>1. Güçlü varlıklar</td><td>Kitap, Yazar, Yayinevi, Tur, Review, Okuma_Listesi, Kullanici: her biri bir tablo; vekil (surrogate) anahtar <code>GENERATED BY DEFAULT AS IDENTITY</code>. Diğer aday anahtarlar (<code>isbn</code>, <code>kullanici_adi</code>, <code>eposta</code>, tür/yayınevi adı) UNIQUE kısıtı oldu.</td></tr>
+  <tr><td>2. Zayıf varlık</td><td>Okuma_Hedefi: PK = sahibin anahtarı + kısmi anahtar = <code>(kullanici_id, yil)</code>; <code>kullanici_id</code> aynı zamanda Okuyucu'ya FK, <code>ON DELETE CASCADE</code>.</td></tr>
+  <tr><td>3. 1:1 ilişkiler</td><td>Modelde yok.</td></tr>
+  <tr><td>4. 1:N ilişkiler</td><td>N tarafına FK: <code>Kitap.yayinevi_id</code> (NULL olabilir: kısmi katılım), <code>Review.kullanici_id</code>, <code>Review.kitap_id</code>, <code>Okuma_Listesi.kullanici_id</code> (NOT NULL: tam katılım).</td></tr>
+  <tr><td>5. M:N ilişkiler</td><td>Ayrı tablo, iki tarafın anahtarlarından bileşik PK; ilişki nitelikleri bu tabloya: Kitap_Yazar(sira), Kitap_Tur, Okuma_Durumu(durum, tarihler), Review_Begeni(begeni_tarihi), Liste_Kitap(sira, eklenme_tarihi), Kullanici_Ilgi, Takip.</td></tr>
+  <tr><td>6. Çok değerli nitelikler</td><td>Yok. Yazar ve tür listeleri M:N ilişkiyle modellendi; tek bir sütunda liste tutulmuyor.</td></tr>
+  <tr><td>7. Özyinelemeli ilişki</td><td>Takip: iki FK aynı tabloya (Okuyucu), roller sütun adlarında: <code>takip_eden_id</code>, <code>takip_edilen_id</code>.</td></tr>
+  <tr><td>8. Özelleşme</td><td>Seçenek 8A (her sınıf için tablo): Kullanici, Okuyucu, Yonetici. Alt sınıfın PK'si üst sınıfa FK. Ayrıklık ve tam katılım tablo kısıtıyla ifade edilemediği için trigger ile sağlandı (Bölüm 5.5).</td></tr>
+</table>
+
+<h2>4.2 Şema diyagramı</h2>
+<figure>
+  <img src="sema.svg" alt="İlişkisel şema diyagramı">
+  <figcaption>Şekil 2. İlişkisel şema. Oklar yabancı anahtarı hedef birincil anahtara bağlar. PK = birincil anahtar, FK = yabancı anahtar, UQ = aday anahtar (<code>Liste_Kitap</code>'ta <code>(liste_id, sira)</code> birlikte benzersiz). Kesikli kutular teknik tablolardır.</figcaption>
+</figure>
+
+<h2>4.3 İlişkisel şema</h2>
+<p>Altı çizili = birincil anahtar, → = yabancı anahtar. Toplam 17 iş tablosu, 2 teknik tablo, 1 view ve 1 materialized view.</p>
+<ul class="kucuk" style="font-size:9.6pt">
+  <li><b>Kullanici</b>(<u>kullanici_id</u>, kullanici_adi, eposta, sifre_hash, ad_soyad, kayit_tarihi, son_giris)</li>
+  <li><b>Okuyucu</b>(<u>kullanici_id</u> → Kullanici, biyografi, profil_gizli)</li>
+  <li><b>Yonetici</b>(<u>kullanici_id</u> → Kullanici, atanma_tarihi)</li>
+  <li><b>Takip</b>(<u>takip_eden_id</u> → Okuyucu, <u>takip_edilen_id</u> → Okuyucu, takip_tarihi)</li>
+  <li><b>Kullanici_Ilgi</b>(<u>kullanici_id</u> → Okuyucu, <u>tur_id</u> → Tur, eklenme_tarihi)</li>
+  <li><b>Okuma_Hedefi</b>(<u>kullanici_id</u> → Okuyucu, <u>yil</u>, hedef_kitap, hedef_sayfa)</li>
+  <li><b>Yayinevi</b>(<u>yayinevi_id</u>, ad, sehir, web_sitesi)</li>
+  <li><b>Yazar</b>(<u>yazar_id</u>, ad_soyad, dogum_yili, ulke, biyografi)</li>
+  <li><b>Tur</b>(<u>tur_id</u>, ad, aciklama)</li>
+  <li><b>Kitap</b>(<u>kitap_id</u>, baslik, isbn, yayinevi_id → Yayinevi, yayin_yili, sayfa_sayisi, dil, aciklama, ortalama_puan, eklenme_tarihi)</li>
+  <li><b>Kitap_Yazar</b>(<u>kitap_id</u> → Kitap, <u>yazar_id</u> → Yazar, sira)</li>
+  <li><b>Kitap_Tur</b>(<u>kitap_id</u> → Kitap, <u>tur_id</u> → Tur)</li>
+  <li><b>Okuma_Durumu</b>(<u>kullanici_id</u> → Okuyucu, <u>kitap_id</u> → Kitap, durum, baslama_tarihi, bitis_tarihi, eklenme_tarihi, guncelleme_tarihi)</li>
+  <li><b>Review</b>(<u>review_id</u>, kullanici_id → Okuyucu, kitap_id → Kitap, puan, metin, olusturma_tarihi, guncelleme_tarihi); UNIQUE(kullanici_id, kitap_id)</li>
+  <li><b>Review_Begeni</b>(<u>kullanici_id</u> → Okuyucu, <u>review_id</u> → Review, begeni_tarihi)</li>
+  <li><b>Okuma_Listesi</b>(<u>liste_id</u>, kullanici_id → Okuyucu, ad, aciklama, gizli, olusturma_tarihi); UNIQUE(kullanici_id, lower(ad))</li>
+  <li><b>Liste_Kitap</b>(<u>liste_id</u> → Okuma_Listesi, <u>kitap_id</u> → Kitap, sira, eklenme_tarihi); UNIQUE(liste_id, sira)</li>
+  <li><i>Teknik:</i> <b>Olay_Kutusu</b>(<u>olay_id</u>, tur, veri, olusturma_tarihi, gonderilme_tarihi, deneme_sayisi, son_hata) · <b>Oneri_MV_Durum</b>(<u>tek</u>, yenilenme_tarihi, sure_ms)</li>
+</ul>
+
+<h2>4.4 Normalizasyon</h2>
+<p>Her tablo için fonksiyonel bağımlılıklar (FB) yazılarak normal formlar denetlendi.</p>
+<table>
+  <tr><th style="width:18%">Tablo</th><th>Fonksiyonel bağımlılıklar</th><th style="width:10%">NF</th></tr>
+  <tr><td>Kullanici</td><td>kullanici_id → tümü; kullanici_adi → tümü; eposta → tümü</td><td>BCNF</td></tr>
+  <tr><td>Kitap</td><td>kitap_id → tümü; isbn → tümü (isbn NULL değilse)</td><td>BCNF</td></tr>
+  <tr><td>Yayinevi, Tur</td><td>id → tümü; ad → tümü</td><td>BCNF</td></tr>
+  <tr><td>Okuma_Durumu</td><td>(kullanici_id, kitap_id) → durum, baslama_tarihi, bitis_tarihi, eklenme_tarihi, guncelleme_tarihi</td><td>BCNF</td></tr>
+  <tr><td>Review</td><td>review_id → tümü; (kullanici_id, kitap_id) → tümü</td><td>BCNF</td></tr>
+  <tr><td>Liste_Kitap</td><td>(liste_id, kitap_id) → sira, eklenme_tarihi; (liste_id, sira) → kitap_id, eklenme_tarihi</td><td>BCNF</td></tr>
+  <tr><td>Okuma_Hedefi</td><td>(kullanici_id, yil) → hedef_kitap, hedef_sayfa</td><td>BCNF</td></tr>
+  <tr><td>Takip, Kullanici_Ilgi, Review_Begeni, Kitap_Yazar</td><td>bileşik PK → tarih / sira</td><td>BCNF</td></tr>
+</table>
+<ul>
+  <li><b>1NF:</b> Bütün nitelikler atomik. Bir kitabın birden çok yazarı ve türü ayrı satırlarda (Kitap_Yazar, Kitap_Tur) tutulur. Raporlarda görünen "yazar listesi" yalnızca sorgu anında <code>string_agg</code> ile üretilir, saklanmaz.</li>
+  <li><b>2NF:</b> Bileşik anahtarlı tablolarda anahtarın bir parçasına bağlı nitelik yok. Örneğin <code>Okuma_Durumu</code>'na kitabın başlığı eklenseydi <code>kitap_id → baslik</code> kısmi bağımlılığı oluşurdu; başlık Kitap'ta kaldı.</li>
+  <li><b>3NF:</b> Geçişli bağımlılık yok. Örneğin yayınevi adı Kitap'ta tutulsaydı <code>kitap_id → yayinevi_id → yayinevi.ad</code> geçişli bağımlılığı oluşurdu; Yayinevi ayrı tablo.</li>
+  <li><b>BCNF:</b> Her tablodaki her belirleyen bir süper anahtar. Liste_Kitap'taki iki aday anahtar <code>(liste_id, kitap_id)</code> ve <code>(liste_id, sira)</code> çakışan aday anahtarlardır ve ikisi de süper anahtar olduğu için BCNF bozulmaz.</li>
+</ul>
+<div class="not"><b>Kontrollü fazlalık: <code>Kitap.ortalama_puan</code>.</b> Bu değer Review tablosundan türetilebilir; saklamak, Kitap'a ait olmayan bir bağımlılık (review'lardaki puanların ortalaması) getirir. Kitap Ara, Kitap Detayı ve öneri sayfaları her satırda bu değeri gösterdiği için, her sorguda 70 bin review'u gruplamak yerine değer saklandı. Tutarsızlık riski trigger ile ortadan kaldırıldı: değer yalnızca review eklenince, puanı değişince veya silinince, aynı transaction içinde yeniden hesaplanıyor ve hiçbir rol bu sütunu elle güncelleyemiyor (Bölüm 5.5). <code>Oneri_MV</code> de aynı mantıkla bilerek tutulan, türetilmiş bir veridir.</div>
+
+<!-- ============================== 5 ============================== -->
+<h1>5. Tasarımın Uyarlanması</h1>
+<h2>5.1 Mimari ve veritabanı erişimi</h2>
+<p>Uygulama <b>üç katmanlıdır</b>:</p>
+<ol>
+  <li><b>Sunum katmanı:</b> React 19 + TypeScript tek sayfalık uygulama; nginx üzerinden sunulur. Rol bazlı menü gösterir.</li>
+  <li><b>Uygulama katmanı:</b> ASP.NET Core (.NET 10) üzerinde çalışan servisler. API Gateway (YARP) gelen isteğin JWT'sini doğrular ve isteği ilgili servise yönlendirir. Servisler alanlara göre ayrıldı: <i>identity</i> (kayıt, giriş, kullanıcı yönetimi), <i>catalog</i> (arama, kitap detayı, katalog yönetimi, istatistikler), <i>reading</i> (raf, review, liste, öneri, moderasyon), <i>social</i> (takip, ilgi, akış, hedef). Arka planda bir <i>worker</i> öneri MV'sini yeniler.</li>
+  <li><b>Veri katmanı:</b> Tüm servislerin bağlandığı tek, ortak bir PostgreSQL 16 veritabanı.</li>
+</ol>
+<pre>Tarayıcı ─► frontend (nginx) ─► gateway (JWT) ─┬─ identity ─┐
+                                               ├─ catalog  ─┤
+                                               ├─ reading  ─┼──► PostgreSQL 16 (ortak şema)
+                                               └─ social   ─┤
+                     reading / social ──► RabbitMQ ──► worker ┘</pre>
+<p><b>Veritabanı erişimi (ODBC/JDBC karşılığı).</b> .NET'te JDBC/ODBC'nin karşılığı <b>ADO.NET</b> veri sağlayıcılarıdır. PostgreSQL için <b>Npgsql</b> sürücüsü kullanıldı: JDBC sürücüsü gibi PostgreSQL ağ protokolünü doğrudan konuşur, bağlantı havuzu, parametreli komut ve transaction sağlar. Sorgu sonuçları <b>Dapper</b> ile nesnelere eşlenir. ORM kullanılmadı: bütün SQL'ler elle yazıldı ve bu rapordakilerle birebir aynıdır. Kullanıcı girdisi her zaman parametre olarak gönderilir (<code>@kitapId</code> gibi); SQL'e metin olarak eklenmez, bu da SQL enjeksiyonunu önler.</p>
+<pre>// Bağlantı + transaction (src/Shared/OkumaListem.Shared/Db.cs)
+var (conn, tx) = await db.BeginAsync(ct);              // NpgsqlConnection.Open + BEGIN
+await conn.ExecuteAsync("UPDATE okuma_durumu SET durum = @durum WHERE ...", new { durum, me, kitapId }, tx);
+await tx.CommitAsync(ct);                              // COMMIT; hata olursa Dispose → ROLLBACK</pre>
+
+<h2>5.2 Yazılım ve donanım ortamı, VTYS</h2>
+<table>
+  <tr><th style="width:26%">Bileşen</th><th>Kullanılan</th></tr>
+  <tr><td>Donanım (geliştirme ve ölçüm)</td><td>Intel Core 7 150U (10 çekirdek / 12 iş parçacığı), 16 GB RAM, 1 TB NVMe SSD (WD PC SN560)</td></tr>
+  <tr><td>İşletim sistemi</td><td>Windows 11 Home; servisler Docker Desktop (WSL 2) üzerinde Linux container'larında</td></tr>
+  <tr><td>VTYS</td><td>PostgreSQL 16.16 (<code>postgres:16-alpine</code> imajı)</td></tr>
+  <tr><td>Backend</td><td>.NET 10 (LTS), ASP.NET Core Minimal API, Npgsql 10.0.4, Dapper 2.1.66, BCrypt.Net-Next 4.2.1, YARP 2.3.0</td></tr>
+  <tr><td>Frontend</td><td>React 19.3, React Router 7, Vite 7, TypeScript 5.9; nginx 1.27</td></tr>
+  <tr><td>Mesaj kuyruğu</td><td>RabbitMQ 3.13 (topic exchange <code>okuma.events</code>)</td></tr>
+  <tr><td>Migration</td><td>DbUp: <code>db/migrations/V*.sql</code> dosyalarını sırayla, her birini kendi transaction'ında uygular</td></tr>
+  <tr><td>Test</td><td>xUnit v3 + Testcontainers: testler geçici, gerçek bir PostgreSQL ve RabbitMQ container'ına karşı çalışır. 51 test metodu; GitHub Actions CI her PR'da çalıştırır.</td></tr>
+  <tr><td>Dağıtım</td><td>Docker Compose (geliştirme), Kubernetes + Helm umbrella chart (dağıtım)</td></tr>
+</table>
+<p><b>Neden PostgreSQL?</b> Açık kaynak olması ve projenin ihtiyaç duyduğu özelliklerin hepsini standart olarak sunması:</p>
+<ul>
+  <li><b>Ertelenebilir kısıtlar</b> (<code>DEFERRABLE</code>): liste sırası kaydırma ve özelleşmenin tam katılım denetimi için.</li>
+  <li><b>Materialized view</b> ve <code>REFRESH … CONCURRENTLY</code>: öneri tablosu okunurken yenilenebiliyor.</li>
+  <li><b>Kısmi ve ifade indeksleri</b>: <code>WHERE puan &gt;= 4</code>, <code>lower(ad)</code>.</li>
+  <li><b>Sütun düzeyinde GRANT</b>.</li>
+  <li><b><code>FOR UPDATE SKIP LOCKED</code></b>, advisory lock ve <code>LISTEN/NOTIFY</code>: outbox ve worker için.</li>
+  <li><b>Ayrıntılı <code>EXPLAIN (ANALYZE, BUFFERS)</code> çıktısı</b>: maliyet analizi için.</li>
+</ul>
+
+<h2>5.3 Tabloların oluşturulması</h2>
+<p>Şema, numaralı ve değiştirilmeyen migration dosyalarıyla kuruldu. Bir değişiklik her zaman yeni bir dosyayla yapılır. Numara aralıkları ekip üyelerine göre ayrıldı.</p>
+<table>
+  <tr><th style="width:36%">Dosya</th><th>İçerik</th></tr>
+  <tr><td><code>V001__kullanici_tablolari.sql</code></td><td>Kullanici, Okuyucu, Yonetici, Takip, Kullanici_Ilgi, Okuma_Hedefi; özelleşme trigger'ları</td></tr>
+  <tr><td><code>V002__db_rolleri.sql</code></td><td><code>rol_admin</code>, <code>rol_okuyucu</code>, GRANT/REVOKE ve varsayılan yetkiler</td></tr>
+  <tr><td><code>V003__takip_indeksi.sql</code></td><td>Takipçi sorguları için <code>takip(takip_edilen_id)</code> indeksi</td></tr>
+  <tr><td><code>V101__katalog_tablolari.sql</code></td><td>Yazar, Yayinevi, Tur, Kitap, Kitap_Yazar, Kitap_Tur; Kullanici_Ilgi → Tur FK'si</td></tr>
+  <tr><td><code>V102__katalog_indeksleri.sql</code></td><td><code>kitap(baslik)</code>, <code>kitap_tur(tur_id)</code></td></tr>
+  <tr><td><code>V201__okuma_tablolari.sql</code></td><td>Okuma_Durumu, Review, Review_Begeni, Okuma_Listesi, Liste_Kitap; okuyucu yetkileri</td></tr>
+  <tr><td><code>V202__kitap_ortalama_puan_trigger.sql</code></td><td><code>kitap.ortalama_puan</code> trigger'ı</td></tr>
+  <tr><td><code>V203__oneri_view.sql</code>, <code>V204__oneri_mv.sql</code></td><td>Oneri_View, Oneri_MV, yenileme fonksiyonu</td></tr>
+  <tr><td><code>V205__olay_kutusu.sql</code>, <code>V206__…kilit.sql</code></td><td>Transactional outbox; MV yenilemesine advisory lock</td></tr>
+  <tr><td><code>V290__okuma_indeksleri.sql</code></td><td>Okuma ve review tablolarındaki performans indeksleri</td></tr>
+</table>
+<p>Örnek olarak ana işlem tablosu:</p>
+<pre>CREATE TABLE okuma_durumu (
+    kullanici_id      integer     NOT NULL REFERENCES okuyucu (kullanici_id) ON DELETE CASCADE,
+    kitap_id          integer     NOT NULL REFERENCES kitap (kitap_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    durum             varchar(10) NOT NULL,
+    baslama_tarihi    date,
+    bitis_tarihi      date,
+    eklenme_tarihi    timestamptz NOT NULL DEFAULT now(),
+    guncelleme_tarihi timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (kullanici_id, kitap_id),
+    CONSTRAINT ck_okuma_durumu_durum      CHECK (durum IN ('TBR', 'okunuyor', 'bitirildi', 'DNF')),
+    CONSTRAINT ck_okuma_durumu_tarih_sira CHECK (bitis_tarihi IS NULL OR baslama_tarihi IS NULL
+                                                 OR bitis_tarihi &gt;= baslama_tarihi),
+    CONSTRAINT ck_okuma_durumu_bitis      CHECK (bitis_tarihi IS NULL OR durum IN ('bitirildi', 'DNF'))
+);</pre>
+<h3>Kısıtlar</h3>
+<table>
+  <tr><th style="width:24%">Tablo</th><th>Kısıt</th></tr>
+  <tr><td>Kullanici</td><td><code>lower(kullanici_adi)</code> ve <code>lower(eposta)</code> üzerinde UNIQUE indeks (büyük/küçük harf duyarsız); kullanıcı adı ve e-posta biçimi CHECK (regex)</td></tr>
+  <tr><td>Kitap</td><td>ISBN UNIQUE ve biçim CHECK (tiresiz ISBN-10 veya 978/979 ile başlayan ISBN-13); <code>sayfa_sayisi &gt; 0</code>; <code>ortalama_puan</code> 1–5; başlık boş olamaz</td></tr>
+  <tr><td>Review</td><td><code>UNIQUE (kullanici_id, kitap_id)</code>: okur başına kitap başına tek review; <code>puan BETWEEN 1 AND 5</code></td></tr>
+  <tr><td>Okuma_Listesi</td><td><code>UNIQUE (kullanici_id, lower(ad))</code>: bir okurun aynı adlı iki listesi olamaz</td></tr>
+  <tr><td>Liste_Kitap</td><td><code>sira &gt; 0</code>; <code>UNIQUE (liste_id, sira) DEFERRABLE</code>: <code>sira = sira + 1</code> kaydırması satır satır değil deyim sonunda denetlenir</td></tr>
+  <tr><td>Takip</td><td><code>CHECK (takip_eden_id &lt;&gt; takip_edilen_id)</code>: kendini takip yok</td></tr>
+  <tr><td>Okuma_Hedefi</td><td>yıl 2000–2100; hedefler pozitif; <code>hedef_kitap</code> ve <code>hedef_sayfa</code>'dan en az biri dolu</td></tr>
+</table>
+<h3>Yabancı anahtar silme / güncelleme kuralları</h3>
+<table>
+  <tr><th style="width:36%">İlişki</th><th style="width:20%">Kural</th><th>İş mantığı</th></tr>
+  <tr><td>Kullanici → Okuyucu / Yonetici</td><td>ON DELETE CASCADE</td><td>Alt sınıf satırı üst sınıf olmadan anlamsız.</td></tr>
+  <tr><td>Okuyucu → Okuma_Durumu, Review, Review_Begeni, Okuma_Listesi, Takip, Kullanici_Ilgi, Okuma_Hedefi</td><td>ON DELETE CASCADE</td><td>Hesap silinince okurun kişisel verisi de silinir.</td></tr>
+  <tr><td>Kitap → Okuma_Durumu, Review</td><td>ON DELETE RESTRICT</td><td>Okunmuş veya değerlendirilmiş bir kitap yanlışlıkla silinemez; servis bu hatayı 409 yanıtına çevirir.</td></tr>
+  <tr><td>Kitap → Liste_Kitap, Kitap_Yazar, Kitap_Tur</td><td>ON DELETE CASCADE</td><td>Bir okurun listesi katalog yönetimini engellemesin.</td></tr>
+  <tr><td>Yazar → Kitap_Yazar · Tur → Kitap_Tur</td><td>ON DELETE RESTRICT</td><td>Kitabı olan yazar veya tür silinemez.</td></tr>
+  <tr><td>Yayinevi → Kitap</td><td>ON DELETE SET NULL</td><td>Yayınevi silinse de kitap katalogda kalır.</td></tr>
+  <tr><td>Tur → Kullanici_Ilgi · Review → Review_Begeni · Okuma_Listesi → Liste_Kitap</td><td>ON DELETE CASCADE</td><td>Bağlı kayıt tek başına anlamsız.</td></tr>
+  <tr><td>Kitap ve katalog FK'leri</td><td>ON UPDATE CASCADE</td><td>Anahtar değişikliği bağımlı tablolara yayılır.</td></tr>
+</table>
+
+<h2>5.4 Roller ve yetkiler (GRANT / REVOKE)</h2>
+<p>İki veritabanı rolü tanımlandı. Roller <code>NOLOGIN</code>'dir: doğrudan bağlanılmaz, giriş yapabilen kullanıcılara verilir. Bundan sonra oluşturulan her tablo için varsayılan yetkiler <code>ALTER DEFAULT PRIVILEGES</code> ile otomatik verilir.</p>
+<pre>CREATE ROLE rol_admin NOLOGIN;  CREATE ROLE rol_okuyucu NOLOGIN;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO rol_admin;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rol_admin;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO rol_okuyucu;  -- katalog: yalnızca okuma
+
+-- Kullanıcı tablosu: şifre özeti ve e-posta okunamaz, yalnızca profil alanları güncellenir
+REVOKE ALL ON kullanici FROM rol_okuyucu;
+GRANT SELECT (kullanici_id, kullanici_adi, ad_soyad, kayit_tarihi, son_giris) ON kullanici TO rol_okuyucu;
+REVOKE ALL ON yonetici FROM rol_okuyucu;
+
+-- Okuma tabloları: yalnızca kullanıcının değiştirebileceği sütunlar
+GRANT INSERT, DELETE ON okuma_durumu TO rol_okuyucu;
+GRANT UPDATE (durum, baslama_tarihi, bitis_tarihi) ON okuma_durumu TO rol_okuyucu;
+GRANT INSERT, DELETE ON review TO rol_okuyucu;   GRANT UPDATE (puan, metin) ON review TO rol_okuyucu;
+GRANT UPDATE (sira) ON liste_kitap TO rol_okuyucu;   -- ...
+REVOKE ALL ON olay_kutusu FROM rol_okuyucu;   GRANT INSERT ON olay_kutusu TO rol_okuyucu;
+REVOKE EXECUTE ON FUNCTION fn_oneri_mv_yenile() FROM PUBLIC;  GRANT EXECUTE ON FUNCTION fn_oneri_mv_yenile() TO rol_admin;</pre>
+<p><code>rol_okuyucu</code>, <code>kitap.ortalama_puan</code> dahil hiçbir katalog sütununu güncelleyemez. Anahtar sütunları ve tarih damgalarını da değiştiremez. Uygulama katmanında ise her istekte kullanıcının rolü JWT'ye güvenilmeden veritabanından okunur. Böylece token verildikten sonra silinen ya da rolü değişen hesap yetkisini hemen kaybeder.</p>
+
+<h2>5.5 Trigger'lar</h2>
+<table>
+  <tr><th style="width:30%">Trigger</th><th>Görevi</th></tr>
+  <tr><td><code>trg_okuyucu_ayrik</code>, <code>trg_yonetici_ayrik</code></td><td>Özelleşmenin <b>ayrıklığı</b>: bir kullanıcı hem okuyucu hem yönetici olamaz (BEFORE INSERT).</td></tr>
+  <tr><td><code>trg_kullanici_tam</code> (+ alt sınıf silme trigger'ları)</td><td>Özelleşmenin <b>tam katılımı</b>: <code>DEFERRABLE INITIALLY DEFERRED</code> constraint trigger; COMMIT anında rolü olmayan kullanıcı bırakmaz. Bu yüzden kayıt işlemi Kullanici ve Okuyucu satırını tek transaction'da ekler.</td></tr>
+  <tr><td><code>trg_review_ortalama_puan</code></td><td><code>kitap.ortalama_puan</code>: review INSERT / DELETE / puan UPDATE sonrası ortalamayı <code>AVG</code> ile baştan hesaplar (artımlı değil, kaymaz). <code>SECURITY DEFINER</code>; kitap satırını <code>FOR UPDATE</code> ile kilitler, böylece eşzamanlı iki review birbirinin sonucunu ezmez. Review kalmazsa değer NULL olur.</td></tr>
+  <tr><td><code>trg_okuma_durumu_guncelleme</code>, <code>trg_review_guncelleme</code></td><td><code>guncelleme_tarihi</code>'ni her UPDATE'te <code>now()</code> yapar (sosyal akış buna göre sıralanır).</td></tr>
+  <tr><td><code>trg_olay_kutusu_bildir</code></td><td>Outbox'a olay yazılınca <code>pg_notify</code>; bildirim yalnızca COMMIT'te teslim edilir.</td></tr>
+</table>
+<pre>CREATE FUNCTION fn_kitap_puan_yenile(p_kitap_id integer) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM 1 FROM kitap WHERE kitap_id = p_kitap_id FOR UPDATE;   -- eşzamanlı review'lar sıraya girer
+    UPDATE kitap SET ortalama_puan = (SELECT round(avg(puan), 2) FROM review WHERE kitap_id = p_kitap_id)
+     WHERE kitap_id = p_kitap_id;
+END $$;</pre>
+
+<h2>5.6 Görüntüler (view)</h2>
+<h3>Oneri_View: benzer okurlara dayalı skorlu öneri</h3>
+<p>Beğenilen kitap, puanı 4 veya 5 olan review'dur. İki okur şu iki şart sağlanırsa <b>benzer</b> sayılır: en az bir kitabı birlikte beğenmiş olmaları ve en az bir ortak ilgi türleri olması. Her okur için, birlikte beğendikleri kitap sayısına (<code>ortak_kitap</code>) göre <b>en benzer 50 okur</b> alınır. Bir kitabın skoru, o kitabı beğenen benzer okurların <code>ortak_kitap</code> değerlerinin toplamıdır. Okurun zaten rafında olan ya da review yazdığı kitaplar önerilmez.</p>
+<pre>CREATE VIEW oneri_view AS
+SELECT s.okur_id AS kullanici_id, r.kitap_id,
+       sum(s.ortak_kitap)::int AS skor, count(*)::int AS oneren_okur_sayisi
+  FROM (SELECT okur_id, benzer_id, ortak_kitap
+          FROM (SELECT c.okur_id, c.benzer_id, c.ortak_kitap,
+                       row_number() OVER (PARTITION BY c.okur_id
+                                          ORDER BY c.ortak_kitap DESC, c.benzer_id) AS sira   -- pencere fonksiyonu
+                  FROM (SELECT a.kullanici_id AS okur_id, b.kullanici_id AS benzer_id, count(*)::int AS ortak_kitap
+                          FROM review a
+                          JOIN review b ON b.kitap_id = a.kitap_id AND b.kullanici_id &lt;&gt; a.kullanici_id AND b.puan &gt;= 4
+                         WHERE a.puan &gt;= 4
+                         GROUP BY a.kullanici_id, b.kullanici_id) c                                    -- öz-birleşim
+                 WHERE EXISTS (SELECT 1 FROM kullanici_ilgi ia JOIN kullanici_ilgi ib ON ib.tur_id = ia.tur_id
+                                WHERE ia.kullanici_id = c.okur_id AND ib.kullanici_id = c.benzer_id)) sirali
+         WHERE sira &lt;= 50) s
+  JOIN review r ON r.kullanici_id = s.benzer_id AND r.puan &gt;= 4
+ WHERE NOT EXISTS (SELECT 1 FROM okuma_durumu od WHERE od.kullanici_id = s.okur_id AND od.kitap_id = r.kitap_id)
+   AND NOT EXISTS (SELECT 1 FROM review kendi WHERE kendi.kullanici_id = s.okur_id AND kendi.kitap_id = r.kitap_id)
+ GROUP BY s.okur_id, r.kitap_id;</pre>
+<p><b>Tasarım kararı (CTE yok).</b> View bilerek CTE kullanmadan, iç içe alt sorgularla yazıldı. Böylece <code>WHERE kullanici_id = @me</code> koşulu PostgreSQL tarafından iç sorgulardaki <code>GROUP BY</code> / <code>PARTITION BY</code> anahtarına kadar indiriliyor ve view yalnızca o okurun çiftlerini hesaplıyor. CTE birden çok yerde kullanılınca materialize edilir ve koşul içeri inmez; view her seferinde 6.000 okurun tamamını hesaplardı. Kısmi indeks <code>ix_review_begenilen ON review (kitap_id, kullanici_id) WHERE puan &gt;= 4</code> çift eşleştirmeyi yalnızca indeksten yapar.</p>
+<h3>Oneri_MV: materialized view</h3>
+<pre>CREATE MATERIALIZED VIEW oneri_mv AS
+SELECT kullanici_id, kitap_id, skor, oneren_okur_sayisi, sira
+  FROM (SELECT *, row_number() OVER (PARTITION BY kullanici_id
+                                     ORDER BY skor DESC, oneren_okur_sayisi DESC, kitap_id)::int AS sira
+          FROM oneri_view) o
+ WHERE sira &lt;= 100;
+CREATE UNIQUE INDEX ux_oneri_mv ON oneri_mv (kullanici_id, kitap_id);           -- CONCURRENTLY için şart
+CREATE INDEX ix_oneri_mv_sira ON oneri_mv (kullanici_id, sira) INCLUDE (kitap_id, skor, oneren_okur_sayisi);</pre>
+<p>Okur başına ilk 100 öneri saklanır; şu anki veriyle 338.791 satır. Yenileme <code>REFRESH MATERIALIZED VIEW CONCURRENTLY</code> ile yapılır, yenileme sırasında okuyanlar beklemez. Yenileme fonksiyonu <code>fn_oneri_mv_yenile()</code> bir advisory lock alır; böylece aynı anda yalnızca bir yenileme çalışır. Önerilerim sayfası MV'den okur ve son yenilenme zamanını gösterir; "Şimdi hesapla" düğmesi aynı sonucu view'dan anlık hesaplar.</p>
+
+<h2>5.7 Veri yükleme</h2>
+<p>Sentetik veri, saf SQL ile yazılmış <code>db/seed/seed.sql</code> betiğiyle tek komutta yüklenir. Satır satır INSERT yerine <b>toplu yükleme</b> kullanılır: her tablo tek bir <code>INSERT … SELECT … FROM generate_series(…)</code> deyimiyle, binlerce satır birden eklenir. Yöntemin ayrıntıları:</p>
+<ul>
+  <li><b>Tek transaction:</b> Hata olursa hiçbir satır kalmaz. Kullanici ve Okuyucu satırları aynı transaction'da olduğu için tam katılım denetimi COMMIT'te geçer.</li>
+  <li><b>Tekrarlanabilirlik:</b> <code>setseed(0.372)</code> ile her çalıştırmada aynı dağılım üretilir.</li>
+  <li><b>Trigger yükü:</b> Ortalama puan trigger'ı yükleme boyunca kapatılır (<code>ALTER TABLE review DISABLE TRIGGER …</code>). Ortalamalar sonda tek bir <code>UPDATE … FROM (SELECT kitap_id, avg(puan) … GROUP BY kitap_id)</code> ile hesaplanır, trigger yeniden açılır.</li>
+  <li><b>Gerçekçi dağılım:</b>
+    <ul>
+      <li>Popüler kitaplar çok daha sık okunuyor: en çok okunan kitabın 1.149 raf kaydı var, ortanca kitabın 10.</li>
+      <li>Okur seçimlerinin %60'ı kendi ilgi türlerinden geliyor; öneri sisteminin anlamlı benzerlik bulması için gerekli.</li>
+      <li>Her kitabın bir DNF eğilimi var, böylece DNF oranı raporunda kitaplar arasında fark oluşuyor.</li>
+      <li>Tarihler son 3 yıla yayılıyor ve kısıtlara uyuyor: başlama ≤ bitiş ≤ bugün.</li>
+    </ul>
+  </li>
+  <li><b>Süre:</b> Yükleme, öneri MV'sinin ilk yenilemesi dahil yaklaşık 40 saniye sürüyor.</li>
+</ul>
+<table>
+  <tr><th>Tablo</th><th class="s">Satır</th><th>Tablo</th><th class="s">Satır</th></tr>
+  <tr><td><b>okuma_durumu</b> (ana işlem tablosu)</td><td class="s"><b>280.259</b></td><td>kitap</td><td class="s">20.000</td></tr>
+  <tr><td>review_begeni</td><td class="s">125.872</td><td>kullanici_ilgi</td><td class="s">17.213</td></tr>
+  <tr><td>review</td><td class="s">70.265</td><td>okuyucu / yönetici</td><td class="s">6.000 / 4</td></tr>
+  <tr><td>takip</td><td class="s">45.342</td><td>okuma_listesi</td><td class="s">4.215</td></tr>
+  <tr><td>liste_kitap</td><td class="s">37.538</td><td>yazar</td><td class="s">4.000</td></tr>
+  <tr><td>kitap_tur</td><td class="s">36.391</td><td>okuma_hedefi</td><td class="s">3.262</td></tr>
+  <tr><td>kitap_yazar</td><td class="s">22.781</td><td>yayinevi / tur</td><td class="s">150 / 30</td></tr>
+  <tr><td>oneri_mv (türetilmiş)</td><td class="s">338.791</td><td colspan="2">Veritabanı boyutu: 142 MB</td></tr>
+</table>
+<p class="kucuk">Okuma durumu dağılımı: bitirildi %57, TBR %27, DNF %8,5, okunuyor %7. Hacimler psql değişkenleriyle değiştirilebilir (ör. <code>-v okur_sayisi=1000</code>).</p>
+
+<h2>5.8 İndeksler</h2>
+<p>PostgreSQL birincil anahtar ve UNIQUE kısıtları için indeksi kendisi oluşturur. Bunlara ek olarak, sorgu desenlerine göre şu indeksler tanımlandı:</p>
+<table>
+  <tr><th style="width:38%">İndeks</th><th>Desteklediği sorgu</th><th class="s">Boyut</th></tr>
+  <tr><td><code>okuma_durumu (kullanici_id, durum)</code></td><td>Kütüphanem: okurun rafı, durum filtresi ve raf başına sayılar</td><td class="s">2,4 MB</td></tr>
+  <tr><td><code>okuma_durumu (kitap_id, durum)</code></td><td>Kitap Detayı "şu an okuyanlar", Kitap Ara okur sayıları, kitap başına DNF</td><td class="s">3,4 MB</td></tr>
+  <tr><td><code>okuma_durumu (durum, guncelleme_tarihi)</code></td><td>Dönemsel istatistikler, sosyal akış</td><td class="s">4,4 MB</td></tr>
+  <tr><td><code>review (kitap_id, puan)</code></td><td>Kitabın puan dağılımı (yalnızca indeksten okunur)</td><td class="s">1,2 MB</td></tr>
+  <tr><td><code>kitap (baslik)</code></td><td>Alfabetik gezinme, tam başlık araması</td><td class="s">240 kB</td></tr>
+  <tr><td><code>kitap_tur (tur_id)</code></td><td>Tür filtresi; tür silinirken RESTRICT denetimi</td><td class="s">272 kB</td></tr>
+  <tr><td><code>review_begeni (review_id)</code></td><td>Review başına beğeni sayısı (uçtan uca denemede bulundu)</td><td class="s">1,8 MB</td></tr>
+  <tr><td><code>review (kitap_id, kullanici_id) WHERE puan &gt;= 4</code></td><td>Öneri: aynı kitabı beğenen okurlar (kısmi indeks)</td><td class="s"></td></tr>
+  <tr><td><code>takip (takip_edilen_id)</code></td><td>Takipçi listesi ve takipçi sayısı</td><td class="s"></td></tr>
+  <tr><td><code>oneri_mv (kullanici_id, sira) INCLUDE (…)</code></td><td>Önerilerim: sıralama gerektirmeyen index-only scan</td><td class="s"></td></tr>
+</table>
+<p>Bileşik indekslerin sütun sırası bilinçli seçildi. Eşitlik koşulu olan sütun başta, aralık ya da sıralama sütunu sonda. Ayrıca PK'si <code>(kullanici_id, review_id)</code> olan <code>review_begeni</code> gibi tablolarda, PK ters yöndeki aramayı (review → beğeniler) karşılamadığı için ayrı indeks gerekti.</p>
+
+<h2>5.9 Sorgu tasarımları ve maliyet analizi</h2>
+<h3>Yöntem</h3>
+<ul>
+  <li>Ölçümler seed verisi yüklü veritabanında, önce <code>VACUUM (ANALYZE)</code> çalıştırılarak yapıldı.</li>
+  <li>Her sorgu 2 kez ısınma için çalıştırıldı, ardından 5 kez <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile ölçüldü ve <b>medyan</b> raporlandı.</li>
+  <li><b>İndekssiz ölçüm:</b> Yalnızca o satırdaki indeks bir alt-transaction içinde <code>DROP</code> edildi, ölçüldü ve geri alındı. Diğer indeksler yerinde kaldı; böylece tablo her indeksin <i>kendi</i> katkısını gösterir.</li>
+  <li><b>"Sayfa"</b>, sorgunun okuduğu 8 kB'lık blok sayısıdır (<code>shared hit + read</code>). Veri önbellekte olduğu için farkı disk değil, okunan sayfa ve satır sayısı belirliyor.</li>
+  <li>Betikler: <code>db/analysis/8-indeksler.sql</code>, <code>14-oneri.sql</code>.</li>
+</ul>
+<h3>İndeks performans karşılaştırması</h3>
+<table>
+  <tr><th>İndeks</th><th>Senaryo</th><th class="s">İndekssiz</th><th class="s">İndeksli</th><th class="s">Kat</th><th>Plan (önce → sonra)</th></tr>
+  <tr><td rowspan="2"><code>OD(kullanici_id, durum)</code></td><td>Kütüphanem: demo okurun "bitirildi" rafı</td><td class="s">0,66 ms</td><td class="s">0,19 ms</td><td class="s">3,6</td><td>PK scan + süzme → bu indeks</td></tr>
+  <tr><td>Tüm okurların raf özeti</td><td class="s">50,6 ms</td><td class="s">51,7 ms</td><td class="s">1,0</td><td>seq scan → seq scan</td></tr>
+  <tr><td rowspan="3"><code>OD(kitap_id, durum)</code></td><td>Kitap Detayı: raf sayıları</td><td class="s">8,97 ms</td><td class="s">0,03 ms</td><td class="s"><b>272</b></td><td>seq scan → index only scan</td></tr>
+  <tr><td>Kitap Ara: 20 kitabın okur sayısı</td><td class="s">150,3 ms</td><td class="s">0,64 ms</td><td class="s"><b>235</b></td><td>20 × seq scan → index only</td></tr>
+  <tr><td>Şu an okuyan sayısı (popüler kitap)</td><td class="s">3,92 ms</td><td class="s">0,61 ms</td><td class="s">6,4</td><td>süzme → bitmap index scan</td></tr>
+  <tr><td rowspan="2"><code>OD(durum, guncelleme_tarihi)</code></td><td>Son 30 günde en çok bitirilen 10 kitap</td><td class="s">30,6 ms</td><td class="s">6,8 ms</td><td class="s">4,5</td><td>seq scan → bitmap</td></tr>
+  <tr><td>Son 7 günde yarım bırakılanlar</td><td class="s">6,37 ms</td><td class="s">0,42 ms</td><td class="s">15</td><td>süzme → bitmap</td></tr>
+  <tr><td rowspan="2"><code>Review(kitap_id, puan)</code></td><td>Puan dağılımı (popüler kitap)</td><td class="s">0,18 ms</td><td class="s">0,04 ms</td><td class="s">4,3</td><td>bitmap heap → index only</td></tr>
+  <tr><td>Aynısı, review'da kitap indeksi yokken</td><td class="s">2,34 ms</td><td class="s">0,05 ms</td><td class="s"><b>51</b></td><td>seq scan → index only</td></tr>
+  <tr><td rowspan="3"><code>Kitap(baslik)</code></td><td>Tam başlık araması</td><td class="s">0,92 ms</td><td class="s">0,03 ms</td><td class="s">31</td><td>seq scan → bitmap</td></tr>
+  <tr><td>Alfabetik katalog, 51. sayfa</td><td class="s">7,07 ms</td><td class="s">0,53 ms</td><td class="s">13</td><td>seq scan + sort → index scan</td></tr>
+  <tr><td>İçerik araması <code>ILIKE '%bahçe%'</code></td><td class="s">7,64 ms</td><td class="s">7,38 ms</td><td class="s">1,0</td><td>seq scan → seq scan</td></tr>
+  <tr><td rowspan="2"><code>Kitap_Tur(tur_id)</code></td><td>Tür silinirken RESTRICT denetimi</td><td class="s">1,09 ms</td><td class="s">0,02 ms</td><td class="s"><b>72</b></td><td>seq scan → index only</td></tr>
+  <tr><td>Bir türün en yüksek puanlı 20 kitabı</td><td class="s">3,85 ms</td><td class="s">3,04 ms</td><td class="s">1,3</td><td>seq scan → bitmap</td></tr>
+  <tr><td><code>Review_Begeni(review_id)</code></td><td>Popüler kitabın en çok beğenilen 3 review'u (189 review)</td><td class="s">605 ms</td><td class="s">1,8 ms</td><td class="s"><b>337</b></td><td>189 × seq scan → index only</td></tr>
+</table>
+<p class="kucuk">OD = Okuma_Durumu. Kaynak: <code>db/analysis/8-indeksler.md</code> (PostgreSQL 16, 280.259 okuma kaydı).</p>
+<p><b>Örnek plan: "şu an okuyanlar" (en popüler kitap).</b> İndeks yokken planlayıcı <code>durum</code> üzerindeki başka bir indeksi kullanıyor, 20.405 satır getirip 20.335'ini <code>kitap_id</code> ile süzüyor ve 2.426 sayfa okuyor. <code>(kitap_id, durum)</code> indeksiyle iki koşul da indekste karşılanıyor; yalnızca 70 satır ve 67 sayfa okunuyor.</p>
+<div class="iki">
+<pre>-- İndekssiz: 5,0 ms
+Bitmap Heap Scan on okuma_durumu (rows=70)
+  Recheck Cond: (durum = 'okunuyor')
+  Filter: (kitap_id = 1)
+  Rows Removed by Filter: 20335
+  Heap Blocks: exact=2426
+  -&gt; Bitmap Index Scan
+     on ix_okuma_durumu_durum_tarih (rows=20405)</pre>
+<pre>-- İndeksli: 0,8 ms
+Bitmap Heap Scan on okuma_durumu (rows=70)
+  Recheck Cond: ((kitap_id = 1)
+                 AND (durum = 'okunuyor'))
+  Heap Blocks: exact=67
+  -&gt; Bitmap Index Scan
+     on ix_okuma_durumu_kitap_durum (rows=70)</pre>
+</div>
+<p><b>Sorgu tasarımının etkisi: Kitap Ara "en çok okunan" sıralaması.</b> İlk sürümde her kitap için <code>okuma_durumu</code>'nu sayan ilişkili bir alt sorgu vardı. İndeks olmadan 20.000 kitapta <b>~118 saniye</b> sürüyordu. Sorgu yeniden yazıldı: önce okur sayıları tek bir <code>GROUP BY</code> ile hesaplanıyor, ayrıntılar yalnızca sayfadaki 20 kitap için birleştiriliyor. Yeni sürüm indekssiz 228 ms, <code>(kitap_id, durum)</code> indeksiyle 61 ms sürüyor. İkisi birlikte sayfayı <b>2 dakikadan 0,06 saniyeye</b> indirdi.</p>
+<p><b>Yorum.</b> En büyük kazanç <code>(kitap_id, durum)</code> indeksinden geldi: kitap başına yapılan her sayım bu indeks olmadan 280 bin satırı tarıyor, indeksle tabloya hiç gidilmiyor (index-only scan). Tablonun tamamını okuyan toplu sorgularda (tüm okurların raf özeti, <code>ILIKE '%…%'</code> içerik araması) indeksin faydası yok; seq scan bu sorgular için doğru plan. İçerik araması için <code>pg_trgm</code> GIN indeksi gerekir (Bölüm 7). Zaman penceresi daraldıkça <code>(durum, guncelleme_tarihi)</code> indeksinin kazancı artıyor: 30 günde 4,5 kat, 7 günde 15 kat.</p>
+
+<h3>Karmaşık analitik sorgular</h3>
+<p>Proje rehberinin istediği beş analitik sorgunun her biri en az üç tabloyu birleştiriyor, alt sorgu içeriyor ve GROUP BY / HAVING veya pencere fonksiyonu kullanıyor. Sorgular yönetici İstatistik Raporları ve Önerilerim sayfalarının gerçek sorgularıdır. Süreler bu rapor için 2 Aralık 2026'da, yukarıdaki veriyle <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile ölçüldü.</p>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:21%">Sorgu</th><th>Tablolar</th><th style="width:30%">Özellikler</th><th class="s">Süre</th></tr>
+  <tr><td>S1</td><td>En popüler kitaplar (son 30 gün)</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>FROM'da alt sorgu, GROUP BY + FILTER, ilişkili alt sorgu (<code>string_agg</code>)</td><td class="s">36,5 ms</td></tr>
+  <tr><td>S2</td><td>En yüksek DNF oranlı kitaplar</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>GROUP BY + <b>HAVING count(*) ≥ 20</b>, alt sorgu</td><td class="s">61,2 ms</td></tr>
+  <tr><td>S3</td><td>Tür bazında okuma (son 30 gün)</td><td>tur, kitap_tur, okuma_durumu, review, kullanici_ilgi</td><td>LEFT JOIN alt sorgu, <code>count(DISTINCT)</code>, 3 ilişkili alt sorgu</td><td class="s">214,0 ms</td></tr>
+  <tr><td>S4</td><td>En aktif okurlar (son 30 gün)</td><td>okuma_durumu, kitap, kullanici, review, review_begeni</td><td>GROUP BY + sum, ilişkili alt sorgu</td><td class="s">81,9 ms</td></tr>
+  <tr><td>S5</td><td>Önerilerim (Oneri_View)</td><td>review (×3), kullanici_ilgi (×2), okuma_durumu, kitap, kullanici</td><td>öz-birleşim, <b>row_number() OVER (PARTITION BY)</b>, EXISTS / NOT EXISTS</td><td class="s">37,1 ms</td></tr>
+</table>
+<h3>S2: En yüksek DNF oranı (GROUP BY / HAVING)</h3>
+<pre>SELECT k.kitap_id, k.baslik,
+       (SELECT string_agg(yz.ad_soyad, ', ' ORDER BY ky.sira)
+          FROM kitap_yazar ky JOIN yazar yz USING (yazar_id) WHERE ky.kitap_id = k.kitap_id) AS yazarlar,
+       s.baslayan, s.yarim_birakan, round(100.0 * s.yarim_birakan / s.baslayan, 1) AS dnf_orani, k.ortalama_puan
+  FROM (SELECT od.kitap_id, count(*)::int AS baslayan,
+               count(*) FILTER (WHERE od.durum = 'DNF')::int AS yarim_birakan
+          FROM okuma_durumu od
+         WHERE od.durum IN ('bitirildi', 'DNF')
+           AND (@gun::int IS NULL OR od.bitis_tarihi &gt;= current_date - @gun)
+         GROUP BY od.kitap_id
+        HAVING count(*) &gt;= @enAz) s          -- az okunan kitapta %100 gibi yanıltıcı oranları eler
+  JOIN kitap k USING (kitap_id)
+ ORDER BY dnf_orani DESC, s.baslayan DESC, k.kitap_id
+ LIMIT @limit;</pre>
+<p>DNF oranı, kitabı bitirenler ile yarım bırakanlar içinde bırakanların payıdır. Plan: <code>okuma_durumu</code> taranır (184 bin satır bitirildi/DNF), HashAggregate kitap başına gruplar, HAVING 1.373 kitaba indirir, Hash Join ile kitap bilgisi eklenir, Sort + Limit ilk 10'u alır. Toplam 61 ms. Satırların %66'sı koşulu sağladığı için planlayıcı haklı olarak indeks yerine sıralı tarama seçiyor.</p>
+<h3>S3: Tür bazında okuma</h3>
+<pre>SELECT t.tur_id, t.ad,
+       (SELECT count(*)::int FROM kitap_tur x WHERE x.tur_id = t.tur_id) AS kitap_sayisi,
+       coalesce(o.okur_sayisi, 0) AS okur_sayisi, coalesce(o.raf_kaydi, 0) AS raf_kaydi,
+       round(100.0 * o.yarim_birakilan / nullif(o.bitirilen + o.yarim_birakilan, 0), 1) AS dnf_orani,
+       (SELECT round(avg(r.puan), 2) FROM kitap_tur x JOIN review r USING (kitap_id)
+         WHERE x.tur_id = t.tur_id) AS ortalama_puan,
+       (SELECT count(*)::int FROM kullanici_ilgi ki WHERE ki.tur_id = t.tur_id) AS ilgilenen_okur
+  FROM tur t
+  LEFT JOIN (SELECT kt.tur_id, count(DISTINCT od.kullanici_id)::int AS okur_sayisi, count(*)::int AS raf_kaydi,
+                    count(*) FILTER (WHERE od.durum = 'bitirildi')::int AS bitirilen,
+                    count(*) FILTER (WHERE od.durum = 'DNF')::int AS yarim_birakilan
+               FROM kitap_tur kt JOIN okuma_durumu od USING (kitap_id)
+              WHERE @gun::int IS NULL OR od.guncelleme_tarihi &gt;= now() - make_interval(days =&gt; @gun)
+              GROUP BY kt.tur_id) o USING (tur_id)
+ ORDER BY raf_kaydi DESC, t.ad;</pre>
+<p>En ağır rapor bu. <code>kitap_tur ⋈ okuma_durumu</code> birleşimi son 30 günde 73 bin satır üretiyor ve <code>count(DISTINCT)</code> bunların sıralanmasını gerektiriyor (GroupAggregate ← Sort). Türün ortalama puanını hesaplayan alt sorgu <code>ix_kitap_tur_tur</code> üzerinden bitmap scan ve <code>ix_review_kitap_puan</code> üzerinden <b>index-only scan</b> yapıyor; tabloya hiç gitmiyor. Tüm zamanlarda 419 ms, son 30 günde 141–214 ms. Bir yönetici raporu için kabul edilebilir. Daha büyük veride gecelik yenilenen bir <code>tur_istatistik_mv</code> önerilir.</p>
+<h3>S4: En aktif okurlar</h3>
+<pre>SELECT u.kullanici_id, u.kullanici_adi, u.ad_soyad, s.bitirilen, s.okunan_sayfa,
+       (SELECT count(*)::int FROM review r JOIN review_begeni b USING (review_id)
+         WHERE r.kullanici_id = u.kullanici_id) AS aldigi_begeni, u.son_giris
+  FROM (SELECT od.kullanici_id, count(*)::int AS bitirilen, coalesce(sum(k.sayfa_sayisi), 0)::bigint AS okunan_sayfa
+          FROM okuma_durumu od JOIN kitap k USING (kitap_id)
+         WHERE od.durum = 'bitirildi' AND od.bitis_tarihi &gt;= current_date - 30
+         GROUP BY od.kullanici_id
+         ORDER BY bitirilen DESC, okunan_sayfa DESC, od.kullanici_id LIMIT 10) s
+  JOIN kullanici u USING (kullanici_id)
+ ORDER BY s.bitirilen DESC, s.okunan_sayfa DESC, u.kullanici_id;</pre>
+<p><b>Tasarım kararı:</b> Önce okurlar gruplanıp ilk 10'a indiriliyor, pahalı alt sorgular (aldığı beğeni) yalnızca bu 10 okur için çalışıyor. Plan: paralel sıralı tarama + Hash Join (kitap) + kısmi/son HashAggregate, ardından 10 okur için <code>uq_review_kullanici_kitap</code> bitmap scan ve <code>ix_review_begeni_review</code> index-only scan. Toplam 82 ms.</p>
+<h3>S5: Öneri view'ı ve materialized view</h3>
+<p>S5'in planı view'ın tasarımını doğruluyor. Demo okur (196 raf kaydı) için:</p>
+<ul>
+  <li>Okurun beğendiği 23 kitap <code>uq_review_kullanici_kitap</code> ile bulunuyor.</li>
+  <li>Her kitabı beğenen diğer okurlar <code>ix_review_begenilen</code> (kısmi indeks) üzerinden index-only scan ile geliyor; 185 aday okur çıkıyor.</li>
+  <li>Ortak tür şartı (Nested Loop Semi Join) adayları 72'ye indiriyor.</li>
+  <li><b>WindowAgg</b> (<code>row_number</code>) en benzer 50 okuru seçiyor.</li>
+  <li>Raf ve kendi review'ları Merge Anti Join ile çıkarılıyor, kitap başına gruplanıyor. Sonuç 739 aday kitap, toplam 37 ms.</li>
+</ul>
+<table>
+  <tr><th>Önerilerim kaynağı</th><th class="s">Ortalama (100 okur)</th><th class="s">p95</th><th class="s">Demo okur (bugün)</th><th>Plan</th></tr>
+  <tr><td><code>oneri_view</code> (anlık hesap)</td><td class="s">13,68 ms</td><td class="s">20,11 ms</td><td class="s">37,1 ms</td><td>yukarıdaki çok adımlı plan</td></tr>
+  <tr><td><code>oneri_mv</code></td><td class="s">0,05 ms</td><td class="s">0,12 ms</td><td class="s">0,50 ms</td><td>20 satırlık index-only scan, sıralama yok</td></tr>
+</table>
+<p>MV okuma tarafında <b>~270 kat</b> hızlı. Bedeli tazelik ve yenileme maliyeti: 5.000 okurluk ölçümde tam yenileme 24 saniye sürdü, MV 68 MB tuttu. İlk sürüm okur başına tüm önerileri saklıyordu (2,6 M satır, 273 MB, 38,5 s); okur başına ilk 100 ile sınırlamak boyutu 4 kat küçülttü, yenilemeyi %38 kısalttı, kullanıcının gördüğü sonucu değiştirmedi. Tazelik sorunu Bölüm 5.11'deki worker ile çözüldü.</p>
+
+<h2>5.10 Transaction yönetimi</h2>
+<p>Birden çok tabloyu değiştiren üç senaryonun her biri tek bir <code>BEGIN … COMMIT</code> bloğudur (<code>src/Services/Reading/Islemler/OkumaIslemleri.cs</code>). Herhangi bir adım hata verirse COMMIT'e ulaşılmaz; transaction nesnesi dispose edilirken <code>ROLLBACK</code> çalışır. Servisin bilerek durdurduğu durumlar (kitap yok → 404, kitap zaten listede → 409) da aynı yoldan geri alınır. Ortalama puanı trigger aynı transaction içinde hesapladığı için ROLLBACK onu da geri alır.</p>
+<h3>Senaryo 1: Kitabı bitir ve değerlendir</h3>
+<pre>BEGIN;
+SELECT 1 FROM kitap WHERE kitap_id = :kitap;                              -- yoksa 404 → ROLLBACK
+SELECT durum FROM okuma_durumu WHERE kullanici_id = :me AND kitap_id = :kitap FOR UPDATE;
+INSERT INTO okuma_durumu (kullanici_id, kitap_id, durum, bitis_tarihi)
+VALUES (:me, :kitap, 'bitirildi', COALESCE(:bitis, current_date))
+ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET durum = 'bitirildi', bitis_tarihi = …;   -- adım: raf
+INSERT INTO review (kullanici_id, kitap_id, puan, metin) VALUES (:me, :kitap, :puan, :metin)
+ON CONFLICT (kullanici_id, kitap_id) DO UPDATE SET puan = EXCLUDED.puan, metin = EXCLUDED.metin;
+                                                     -- adım: review (trigger → kitap.ortalama_puan)
+INSERT INTO olay_kutusu (…) VALUES (…);              -- reading.status.changed, reading.review.created
+SELECT ortalama_puan FROM kitap WHERE kitap_id = :kitap;                  -- adım: ortalama
+COMMIT;</pre>
+<p>Doğal hata örneği: bitiş tarihi başlama tarihinden önceyse <code>ck_okuma_durumu_tarih_sira</code> hata verir; review de kaydedilmez, ortalama değişmez.</p>
+<h3>Senaryo 2: Review sil (okur kendi review'unu, yönetici moderasyonla)</h3>
+<pre>BEGIN;
+SELECT review_id, kitap_id, puan FROM review WHERE … FOR UPDATE;   -- yoksa 404; silme sürerken beğeni eklenemez
+DELETE FROM review_begeni WHERE review_id = :id;                   -- adım: beğeniler
+DELETE FROM review WHERE review_id = :id;                          -- adım: review (trigger → ortalama; son review ise NULL)
+INSERT INTO olay_kutusu (…);                                       -- reading.review.deleted (silenYoneticiId ile)
+SELECT ortalama_puan FROM kitap WHERE kitap_id = :kitap;           -- adım: ortalama
+COMMIT;</pre>
+<h3>Senaryo 3: Listeye ekle</h3>
+<pre>BEGIN;
+SELECT 1 FROM okuma_listesi WHERE liste_id = :liste AND kullanici_id = :me FOR UPDATE;   -- sahibi değilse 404
+SELECT count(*), bool_or(kitap_id = :kitap) FROM liste_kitap WHERE liste_id = :liste;    -- zaten varsa 409
+UPDATE liste_kitap SET sira = sira + 1 WHERE liste_id = :liste AND sira &gt;= :sira;      -- adım: kaydır
+INSERT INTO liste_kitap (liste_id, kitap_id, sira) VALUES (:liste, :kitap, :sira);     -- adım: liste_kitap
+INSERT INTO okuma_durumu (kullanici_id, kitap_id, durum) VALUES (:me, :kitap, 'TBR')
+ON CONFLICT DO NOTHING;                                                                -- adım: tbr
+COMMIT;</pre>
+<ul>
+  <li><b>Eşzamanlılık:</b> Liste satırı <code>FOR UPDATE</code> ile kilitlenir. Aynı listeye aynı anda iki ekleme gelirse ikincisi birincinin COMMIT'ini bekler, sıralar çakışmaz.</li>
+  <li><b>Ertelenebilir kısıt:</b> <code>uq_liste_kitap_sira</code> DEFERRABLE olduğu için toplu <code>sira + 1</code> kaydırması ara adımda çakışma hatası vermez.</li>
+  <li><b>Doğal hata örneği:</b> Kitap yoksa INSERT bir FK hatası (23503) verir ve önceki adımdaki kaydırma da geri alınır.</li>
+</ul>
+<h3>ROLLBACK'in test edilmesi</h3>
+<p>Her senaryo adımının sonunda bir "hata noktası" çağrılır. Üretim ortamında bu çağrı hiçbir şey yapmaz. Testlerde ise hedeflenen adımda, <b>aynı transaction içinde</b>, gerçek bir veritabanı hatası üretilir (<code>SELECT 1/0</code>, SQLSTATE 22012). Test önce senaryonun dokunduğu tabloların (<code>kitap</code>, <code>okuma_durumu</code>, <code>review</code>, <code>review_begeni</code>, <code>okuma_listesi</code>, <code>liste_kitap</code>, <code>olay_kutusu</code>) tüm satırlarının JSON anlık görüntüsünü alır. Hatadan sonra görüntünün <b>birebir aynı</b> kaldığını doğrular.</p>
+<table>
+  <tr><th>Senaryo</th><th>Hata enjekte edilen adımlar</th><th>Doğal hata testleri</th></tr>
+  <tr><td>Bitir ve değerlendir</td><td>raf, review, ortalama</td><td>CHECK ihlali (bitiş &lt; başlama)</td></tr>
+  <tr><td>Review sil (okuyucu ve moderasyon)</td><td>beğeniler, review, ortalama</td><td>başkasının review'u → 404</td></tr>
+  <tr><td>Listeye ekle</td><td>kaydır, liste_kitap, tbr</td><td>olmayan kitap → FK ihlali, kaydırma geri alınır</td></tr>
+</table>
+<p>Başarılı yol testleri de var: adımların sırasını, ortalama puanın yeni değerini, liste sıralarını ve TBR eklenmesini doğruluyorlar. Benzer şekilde kayıt işlemi (Kullanici + Okuyucu) ile takip / ilgi işlemleri de tek transaction'dır.</p>
+
+<h2>5.11 Olaylar ve arka plan işleyicisi (worker)</h2>
+<p>Öneri MV'si, okurun rafı, review'ları veya ilgi türleri değişince elle yenilenmeden güncel kalmalı. Bunun için <b>transactional outbox</b> deseni kullanıldı:</p>
+<ol>
+  <li>Veriyi değiştiren transaction, olayı <b>aynı transaction içinde</b> <code>olay_kutusu</code> tablosuna yazar. ROLLBACK olursa olay da oluşmaz; COMMIT olursa olay kesin kayıtlıdır.</li>
+  <li>Aktarıcı, bekleyen satırları <code>FOR UPDATE SKIP LOCKED</code> ile alır ve RabbitMQ'ya yayınlar. Broker onayı (publisher confirm) gelince satırı gönderildi olarak işaretler. <code>SKIP LOCKED</code> sayesinde birden çok aktarıcı aynı tabloyu güvenle paylaşır.</li>
+  <li>Worker olayları biriktirir; son olaydan 10 saniye sonra tek bir <code>fn_oneri_mv_yenile()</code> çağırır. Öneriyi etkilemeyen olaylar atlanır: raf içi durum değişikliği, puanın 4 eşiğini geçmediği güncellemeler, takip.</li>
+  <li>Yenileme başarısız olursa mesaj gecikmeli yeniden deneme kuyruklarına gider (5 sn, 30 sn, 2 dk). Deneme hakkı bitince ölü mektup kuyruğuna (DLQ) düşer.</li>
+</ol>
+<p>Bu tasarım, doğrudan RabbitMQ'ya yazmanın iki sorununu önler: geri alınan bir işlemin olayının gitmesi ve COMMIT'ten sonra broker kapalıysa olayın kaybolması.</p>
+
+<!-- ============================== 6 ============================== -->
+<h1>6. Uygulama Programı Tanıtımı ve Örnek Kullanım</h1>
+<p>Uygulama tarayıcıdan <code>http://localhost:3000</code> adresinde açılır (kurulum: Ek B). Giriş yapan kullanıcının rolüne göre iki ayrı menü gösterilir. Ekran görüntüleri seed verisi yüklü sistemden alındı: okuyucu ekranları için demo okur <code>okur</code>, yönetici ekranları için <code>admin</code> hesabı.</p>
+<table>
+  <tr><th style="width:20%">Menü</th><th>Fonksiyonlar</th><th style="width:30%">Kullanılan tablolar</th></tr>
+  <tr><th colspan="3">Okuyucu</th></tr>
+  <tr><td>Giriş / Kayıt</td><td>Hesap oluştur (tek transaction: Kullanici + Okuyucu), giriş (BCrypt + JWT)</td><td>Kullanici, Okuyucu</td></tr>
+  <tr><td>Kitap Ara</td><td>Başlık/ISBN, yazar, tür filtresi; sıralama (en çok okunan, en yüksek puan, başlık, en yeni baskı); sayfalama</td><td>Kitap, Yazar, Tur, Kitap_Yazar, Kitap_Tur, Okuma_Durumu</td></tr>
+  <tr><td>Kitap Detayı</td><td>Bilgiler, puan dağılımı, şu an okuyanlar, rafa koy, "Bitirdim…", listeye ekle, review yaz / beğen</td><td>Kitap, Review, Review_Begeni, Okuma_Durumu</td></tr>
+  <tr><td>Kütüphanem</td><td>Raflara göre filtre, raf başına sayılar, durum ve tarih değiştirme, raftan çıkarma</td><td>Okuma_Durumu</td></tr>
+  <tr><td>Review'larım</td><td>Kendi review'larını düzenle / sil</td><td>Review, Review_Begeni</td></tr>
+  <tr><td>Okuma Listelerim</td><td>Liste oluştur, kitap ekle / çıkar, yukarı / aşağı ile yeniden sırala, gizlilik</td><td>Okuma_Listesi, Liste_Kitap</td></tr>
+  <tr><td>Profilim</td><td>Profil düzenle, şifre değiştir</td><td>Kullanici, Okuyucu</td></tr>
+  <tr><td>Sosyal</td><td>Akış, kişi bul, takip, ilgi türleri, yıllık istatistik ve okuma hedefi</td><td>Takip, Kullanici_Ilgi, Okuma_Hedefi, Okuma_Durumu, Review</td></tr>
+  <tr><td>Önerilerim</td><td>Skorlu öneriler, öneren okur sayısı, "Okunacaklara ekle"</td><td>Oneri_MV / Oneri_View</td></tr>
+  <tr><th colspan="3">Yönetici</th></tr>
+  <tr><td>Katalog Yönetimi</td><td>Kitap, yazar, tür, yayınevi ekle / güncelle / sil (RESTRICT hataları anlaşılır mesajla)</td><td>Kitap, Yazar, Tur, Yayinevi, ara tablolar</td></tr>
+  <tr><td>Review Moderasyonu</td><td>Review ara (metin, puan), sil (transaction senaryosu 2)</td><td>Review, Review_Begeni, Kitap</td></tr>
+  <tr><td>Kullanıcı Yönetimi</td><td>Kullanıcı ara, hesap sil (CASCADE)</td><td>Kullanici, Okuyucu</td></tr>
+  <tr><td>İstatistik Raporları</td><td>Özet, en popüler kitaplar, DNF oranları, tür bazında okuma, en aktif okurlar; dönem seçimi</td><td>Tüm işlem tabloları</td></tr>
+</table>
+
+<h2>6.1 Örnek kullanım: okuyucu</h2>
+<p><b>1. Kitap arama.</b> Okur başlık, yazar veya türe göre arar; sonuçlar varsayılan olarak "en çok okunan" sırasıyla gelir. Her kitabın yanında yazarları, türleri, ortalama puanı ve okur sayısı görünür.</p>
+<figure class="ekran"><img src="ekran/02-kitap-ara.png" alt="Kitap Ara"><figcaption>Şekil 3. Kitap Ara.</figcaption></figure>
+<p><b>2. Kitap detayı ve "Bitirdim…".</b> Kitap sayfasında puan dağılımı (<code>review(kitap_id, puan)</code> indeksinden), raf sayıları ve şu an okuyanlar (<code>okuma_durumu(kitap_id, durum)</code> indeksinden) görünür. Okur raf durumunu açılır listeden değiştirir. <i>Bitirdim…</i> düğmesi transaction senaryosu 1'i çalıştırır: raf, review ve ortalama puan birlikte güncellenir. Review'lar beğeni sayısına göre sıralanır.</p>
+<figure class="ekran"><img src="ekran/03-kitap-detay.png" alt="Kitap Detayı" style="max-height:118mm"><figcaption>Şekil 4. Kitap Detayı: puan dağılımı, raf sayıları, şu an okuyanlar, raf / bitir / listeye ekle kontrolleri, review'lar.</figcaption></figure>
+<p><b>3. Kütüphanem.</b> Okurun rafı dört durumda gruplanır, her rafın sayısı başlıkta görünür. Durum değiştirildiğinde başlama ve bitiş tarihleri kendiliğinden dolar ("okunuyor" → başlama bugün, "bitirildi" → bitiş bugün).</p>
+<figure class="ekran"><img src="ekran/04-kutuphanem.png" alt="Kütüphanem"><figcaption>Şekil 5. Kütüphanem.</figcaption></figure>
+<div class="iki">
+  <figure><img src="ekran/05-listelerim.png" alt="Okuma Listelerim"><figcaption>Şekil 6. Okuma Listelerim.</figcaption></figure>
+  <figure><img src="ekran/08-profilim.png" alt="Profilim"><figcaption>Şekil 7. Profilim.</figcaption></figure>
+</div>
+<p><b>4. Sosyal.</b> Akış, takip edilen okurların son raf değişikliklerini ve review'larını yeniden eskiye gösterir (iki sorgunun <code>UNION ALL</code>'u, imleç tabanlı sayfalama). Profili gizli okurların raf değişiklikleri akışta görünmez. Aynı sayfada kişi arama, takip listeleri, ilgi türleri ve yıllık okuma hedefi yer alır.</p>
+<figure class="ekran"><img src="ekran/06-sosyal.png" alt="Sosyal"><figcaption>Şekil 8. Sosyal: takip edilenlerin akışı.</figcaption></figure>
+<p><b>5. Önerilerim.</b> Öneriler <code>oneri_mv</code>'den okunur; tablo skor ve öneren benzer okur sayısını gösterir, yani öneri açıklanabilir. "Şimdi hesapla" aynı listeyi <code>oneri_view</code>'dan anlık hesaplar. Okur bir öneriyi tek tıkla okunacaklarına veya bir listesine ekleyebilir; bu raf değişikliği olay üretir ve worker MV'yi kısa süre içinde yeniler.</p>
+<figure class="ekran"><img src="ekran/07-onerilerim.png" alt="Önerilerim"><figcaption>Şekil 9. Önerilerim.</figcaption></figure>
+
+<h2>6.2 Örnek kullanım: yönetici</h2>
+<p><b>İstatistik Raporları.</b> Üstte genel sayılar (20.000 kitap, 6.000 okuyucu, 280.259 raf kaydı, %12,8 genel DNF oranı) yer alır. Altında dönem seçilebilen dört rapor bulunur; bunlar Bölüm 5.9'daki S1–S4 sorgularıdır.</p>
+<figure class="ekran"><img src="ekran/09-istatistik.png" alt="İstatistik Raporları" style="max-height:135mm"><figcaption>Şekil 10. İstatistik Raporları (son 30 gün): en popüler kitaplar, en yüksek DNF oranı, tür bazında okuma.</figcaption></figure>
+<div class="iki">
+  <figure><img src="ekran/10-moderasyon.png" alt="Review Moderasyonu"><figcaption>Şekil 11. Review Moderasyonu: silme işlemi transaction senaryosu 2'yi çalıştırır.</figcaption></figure>
+  <figure><img src="ekran/11-katalog.png" alt="Katalog Yönetimi"><figcaption>Şekil 12. Katalog Yönetimi.</figcaption></figure>
+</div>
+<p><b>Kısıtların kullanıcıya yansıması.</b> Veritabanı kısıt hataları servis katmanında anlaşılır yanıtlara çevrilir:</p>
+<ul>
+  <li>Okunmuş bir kitabı silmeye çalışan yönetici, FK RESTRICT nedeniyle <i>409 – "Bu kitabın okuma kayıtları var"</i> yanıtı alır.</li>
+  <li>Bitiş tarihini başlamadan önceye girmeye çalışan okur, CHECK ihlali nedeniyle <i>400 – "Bitiş tarihi başlama tarihinden önce olamaz"</i> yanıtı alır.</li>
+</ul>
+
+<!-- ============================== 7 ============================== -->
+<h1>7. Sonuç</h1>
+<p>Bu projede bir sosyal okuma platformunun veritabanı, gereksinim analizinden çalışan bir uygulamaya kadar tasarlandı ve uyarlandı.</p>
+<ul>
+  <li><b>Model:</b> EER modeli 10 varlık ve 12 ilişkiyle EER'in temel yapılarını içeriyor: ayrık ve tam özelleşme, özyinelemeli ilişki, zayıf varlık, türetilmiş nitelik. Model 17 iş tablosuna eşlendi; bütün tablolar BCNF'de. Tek bilinçli fazlalık olan ortalama puan trigger ile tutarlı tutuluyor.</li>
+  <li><b>Veritabanı içinde tanımlı kurallar:</b> İş kuralları veritabanı düzeyinde de tanımlandı: CHECK / UNIQUE / ertelenebilir kısıtlar, iş mantığına göre seçilmiş FK silme kuralları, sütun düzeyinde yetkili iki rol ve trigger'lar.</li>
+  <li><b>Veri ve performans:</b> Ana işlem tablosu 280 bin satırla toplu olarak yüklendi. İndekslerin etkisi Execution Plan karşılaştırmasıyla ölçüldü: kitap başına sorgularda 235–337 kata varan hızlanma görüldü. Sorgu yeniden yazımı ile indeks birlikte bir sayfayı 2 dakikadan 0,06 saniyeye indirdi.</li>
+  <li><b>Öneri:</b> Öneri sistemi pencere fonksiyonlu ve öz-birleşimli bir view ile yazıldı. Materialized view okumayı ~270 kat hızlandırdı.</li>
+  <li><b>Transaction:</b> Rapordaki üç senaryo, her adıma hata enjekte eden otomatik testlerle doğrulandı.</li>
+</ul>
+<h3>Öğrenilenler</h3>
+<ul>
+  <li><b>İndeks, sorgu tasarımının yerini tutmuyor.</b> Kitap Ara örneğinde ilişkili alt sorgu indekssiz 2 dakika sürdü; doğru yazılmış sorgu indekssiz bile 0,23 saniyeye indi.</li>
+  <li><b>Plan okumak tahminden iyidir.</b> <code>review_begeni(review_id)</code> indeksinin eksikliği ancak uçtan uca denemede, planda 189 kez tekrarlanan sıralı taramayı görünce fark edildi.</li>
+  <li><b>View yazım biçimi performansı belirler.</b> CTE ile yazılan öneri view'ı koşulu iç sorgulara indirmediği için her çağrıda tüm okurları hesaplıyordu.</li>
+  <li><b>Ortak veritabanı, kuralların veritabanında olmasını zorunlu kılar.</b> Dört servisin aynı veritabanını paylaştığı bir mimaride tutarlılığı ancak veritabanındaki kısıtlar, trigger'lar ve transaction'lar garanti edebiliyor.</li>
+</ul>
+<h3>Sınırlamalar ve geliştirme önerileri</h3>
+<ul>
+  <li>İçerik araması (<code>ILIKE '%…%'</code>) B-tree indeksi kullanamıyor. <code>pg_trgm</code> uzantısıyla bir GIN trigram indeksi önerilir.</li>
+  <li>Tür raporu tüm zamanlarda ~0,4 s sürüyor. Veri büyüdükçe gecelik yenilenen bir materialized view önerilir.</li>
+  <li>Öneri MV'sinin tam yenilemesi okur sayısıyla büyüyor. Yalnızca değişen okurları yeniden hesaplayan artımlı bir tablo ileride gerekebilir.</li>
+  <li>Moderasyonla silinen review'lar için ayrı bir denetim (audit) tablosu yok. Silen yöneticinin kimliği yalnızca olay kaydında tutuluyor.</li>
+  <li>Servisler veritabanına şu an tablo sahibi kullanıcıyla bağlanıyor. Üretimde her servisin <code>rol_okuyucu</code> / <code>rol_admin</code> verilmiş ayrı bir kullanıcıyla bağlanması önerilir.</li>
+</ul>
+
+<!-- ============================== 8 ============================== -->
+<h1>8. Referanslar</h1>
+<ol>
+  <li>R. Elmasri, S. B. Navathe, <i>Fundamentals of Database Systems</i>, 7th ed., Pearson, 2016. (EER modelleme, EER → ilişkisel eşleme, normalizasyon)</li>
+  <li>The PostgreSQL Global Development Group, <i>PostgreSQL 16 Documentation</i>: CREATE TABLE (constraints, DEFERRABLE), Indexes (multicolumn, partial, index-only scans), Using EXPLAIN, CREATE MATERIALIZED VIEW / REFRESH CONCURRENTLY, Trigger Functions, GRANT / ALTER DEFAULT PRIVILEGES, Explicit Locking (FOR UPDATE SKIP LOCKED, advisory locks), LISTEN / NOTIFY. https://www.postgresql.org/docs/16/</li>
+  <li>Npgsql – .NET Access to PostgreSQL. https://www.npgsql.org/doc/</li>
+  <li>Dapper – a simple object mapper for .NET. https://github.com/DapperLib/Dapper</li>
+  <li>Microsoft, <i>ASP.NET Core documentation</i> (Minimal APIs, JWT Bearer authentication). https://learn.microsoft.com/aspnet/core/</li>
+  <li>Microsoft, <i>YARP: Yet Another Reverse Proxy</i>. https://microsoft.github.io/reverse-proxy/</li>
+  <li>DbUp – database migrations for .NET. https://dbup.readthedocs.io/</li>
+  <li>C. Richardson, "Pattern: Transactional outbox", microservices.io. https://microservices.io/patterns/data/transactional-outbox.html</li>
+  <li>RabbitMQ Documentation: Publisher Confirms, Dead Letter Exchanges, TTL. https://www.rabbitmq.com/docs/</li>
+  <li>Testcontainers for .NET. https://dotnet.testcontainers.org/</li>
+  <li>React documentation. https://react.dev/ · Vite. https://vite.dev/</li>
+  <li>Goodreads. https://www.goodreads.com/ (mevcut sistem incelemesi)</li>
+  <li>BIL372 Proje Rehberi ve Okuma Listem Ara Raporu (20 Ekim 2026).</li>
+</ol>
+
+<!-- ============================== EKLER ============================== -->
+<h1>Ek A. Görev Dağılımı</h1>
+<p>İş 15 issue'ya bölündü. Her issue ayrı bir branch'te geliştirildi ve en az bir ekip arkadaşının onayıyla pull request üzerinden birleştirildi. Her üye kavramsal tasarım, DDL, sorgu/indeks, servis ve arayüz aşamalarının hepsinde görev aldı.</p>
+<table>
+  <tr><th style="width:20%">Üye</th><th>Issue'lar</th></tr>
+  <tr><td>Emine Betül Önal</td><td>#1 Proje iskeleti ve ortak altyapı · #2 Kullanıcı tabloları ve DB rolleri · #3 Kimlik servisi ve gateway · #4 Sosyal servis · #5 Kubernetes ve Helm</td></tr>
+  <tr><td>Burak Bingöl</td><td>#6 Katalog tabloları · #7 Sentetik veri üreticisi · #8 İndeksler ve performans analizi · #9 Katalog servisi · #10 Yönetici istatistik raporları</td></tr>
+  <tr><td>Erhan Hıdır Mersin</td><td>#11 Okuma tabloları ve trigger · #12 Okuma servisi · #13 Transaction senaryoları ve moderasyon · #14 Öneri sistemi · #15 RabbitMQ ve worker</td></tr>
+</table>
+
+<h1 style="break-before:auto; margin-top:16pt">Ek B. Çalıştırma</h1>
+<p>Gereken tek şey Docker Desktop. Depo klasöründe:</p>
+<pre>docker compose -f deploy/docker-compose.yml up --build        # tüm sistem: http://localhost:3000
+docker compose -f deploy/docker-compose.yml run --rm seed     # sentetik veri (~40 sn)
+docker compose -f deploy/docker-compose.yml exec postgres psql -U okuma -d okuma_listem   # psql
+dotnet test --solution OkumaListem.slnx                       # testler (gerçek PostgreSQL ile)</pre>
+<p>Seed hesapları: okuyucu <code>okur</code> / <code>okuma123</code>; yönetici <code>admin</code> / <code>admin12345</code> (yalnızca yerel geliştirme ortamı için). Ayrıntılı geliştirici belgeleri: <code>docs/</code> klasörü (mimari ve iş planı, transaction senaryoları, olaylar, sosyal servis, istatistik raporları, Kubernetes) ve <code>db/analysis/</code> (indeks ve öneri ölçümleri).</p>
+
+</main>
+</body>
+</html>
