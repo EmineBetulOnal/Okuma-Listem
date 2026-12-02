@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1070 990" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<defs>
+  <style>
+    .c { stroke: #2c3e46; stroke-width: 1.3; fill: none; }
+    .ct { stroke: #2c3e46; stroke-width: 5; fill: none; }
+    .ci { stroke: #fff; stroke-width: 2; fill: none; }
+    .a { stroke: #8a979d; stroke-width: 1; }
+    .ent { fill: #fff; stroke: #2c3e46; stroke-width: 1.6; }
+    .ana { fill: #eef4f7; stroke: #2c3e46; stroke-width: 1.8; }
+    .rel { fill: #fff8ea; stroke: #8a6d1e; stroke-width: 1.4; }
+    .att { fill: #fff; stroke: #8a979d; stroke-width: 1; }
+    .t { fill: #1d2a30; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .r { fill: #6b5413; font-weight: 600; text-anchor: middle; dominant-baseline: central; font-size: 11px; }
+    .at { fill: #33434a; text-anchor: middle; dominant-baseline: central; font-size: 10.5px; }
+    .k { fill: #1d2a30; font-size: 11px; font-weight: 600; }
+  </style>
+</defs>
+<rect width="1070" height="990" fill="#fff"/>
+
+<!-- ===================== nitelik bağlantıları (önce çizilir, şekillerin altında kalır) ===================== -->
+<g class="a">
+  <line x1="280" y1="30" x2="200" y2="60"/><line x1="395" y1="30" x2="200" y2="60"/><line x1="495" y1="30" x2="200" y2="60"/>
+  <line x1="470" y1="140" x2="380" y2="140"/>
+  <line x1="770" y1="28" x2="700" y2="60"/>
+  <line x1="995" y1="110" x2="960" y2="60"/>
+  <!-- OKUYOR -->
+  <line x1="300" y1="212" x2="330" y2="280"/><line x1="420" y1="226" x2="330" y2="280"/><line x1="535" y1="240" x2="330" y2="280"/>
+  <line x1="470" y1="330" x2="330" y2="280"/><line x1="640" y1="330" x2="330" y2="280"/>
+  <!-- REVIEW -->
+  <line x1="395" y1="452" x2="495" y2="400"/><line x1="590" y1="455" x2="495" y2="400"/><line x1="700" y1="458" x2="495" y2="400"/>
+  <!-- BEĞENDİ -->
+  <line x1="300" y1="545" x2="300" y2="490"/>
+  <!-- LİSTE -->
+  <line x1="450" y1="665" x2="500" y2="610"/><line x1="545" y1="668" x2="500" y2="610"/>
+  <line x1="650" y1="662" x2="690" y2="610"/><line x1="745" y1="665" x2="690" y2="610"/>
+  <!-- TÜR / İLGİ -->
+  <line x1="390" y1="772" x2="300" y2="720"/><line x1="530" y1="772" x2="490" y2="720"/>
+  <!-- HEDEF -->
+  <line x1="640" y1="795" x2="580" y2="820"/><line x1="660" y1="848" x2="580" y2="820"/><line x1="530" y1="880" x2="505" y2="840"/>
+  <!-- TAKİP -->
+  <line x1="285" y1="935" x2="130" y2="925"/>
+  <!-- KİTAP -->
+  <line x1="1005" y1="300" x2="940" y2="300"/><line x1="1005" y1="345" x2="940" y2="345"/><line x1="1005" y1="390" x2="940" y2="390"/>
+  <line x1="1005" y1="435" x2="940" y2="435"/><line x1="1005" y1="485" x2="940" y2="485"/>
+</g>
+
+<!-- ===================== ilişki çizgileri ===================== -->
+<!-- özelleşme: KULLANICI tam katılım (çift çizgi) -->
+<path class="ct" d="M130 80 V124"/><path class="ci" d="M130 80 V124"/>
+<path class="c" d="M146 140 H240"/>
+<path class="c" d="M130 156 V220"/>
+<!-- YAZDI -->
+<path class="c" d="M630 80 V126"/>
+<path class="ct" d="M630 174 V205 H840 V240"/><path class="ci" d="M630 174 V205 H840 V240"/>
+<!-- YAYINLADI -->
+<path class="c" d="M895 80 V126"/><path class="c" d="M895 174 V240"/>
+<!-- OKUYOR -->
+<path class="c" d="M200 280 H270"/><path class="c" d="M390 280 H800"/>
+<!-- PAYLAŞTI / HAKKINDA -->
+<path class="c" d="M200 400 H245"/>
+<path class="ct" d="M355 400 H430"/><path class="ci" d="M355 400 H430"/>
+<path class="ct" d="M560 400 H620"/><path class="ci" d="M560 400 H620"/>
+<path class="c" d="M740 400 H800"/>
+<!-- BEĞENDİ -->
+<path class="c" d="M200 490 H245"/><path class="c" d="M355 490 H495 V420"/>
+<!-- SAHİP / LİSTEDE -->
+<path class="c" d="M200 610 H245"/>
+<path class="ct" d="M355 610 H430"/><path class="ci" d="M355 610 H430"/>
+<path class="c" d="M570 610 H635"/><path class="c" d="M745 610 H800"/>
+<!-- İLGİ / TÜRÜ -->
+<path class="c" d="M200 720 H245"/><path class="c" d="M355 720 H430"/>
+<path class="c" d="M550 720 H640"/>
+<path class="ct" d="M740 720 H870 V680"/><path class="ci" d="M740 720 H870 V680"/>
+<!-- HEDEF KOYAR (tanımlayıcı) -->
+<path class="c" d="M200 820 H238"/>
+<path class="ct" d="M362 820 H430"/><path class="ci" d="M362 820 H430"/>
+<!-- TAKİP (özyinelemeli) -->
+<path class="c" d="M90 860 V925 H75"/><path class="c" d="M170 860 V925 H185"/>
+
+<!-- ===================== varlıklar ===================== -->
+<rect class="ent" x="60" y="40" width="140" height="40"/><text class="t" x="130" y="60">KULLANICI</text>
+<circle cx="130" cy="140" r="16" fill="#fff" stroke="#2c3e46" stroke-width="1.4"/><text class="t" x="130" y="140">d</text>
+<rect class="ent" x="240" y="120" width="140" height="40"/><text class="t" x="310" y="140">YÖNETİCİ</text>
+<rect class="ana" x="60" y="220" width="140" height="640" rx="3"/><text class="t" x="130" y="540" font-size="14">OKUYUCU</text>
+<rect class="ana" x="800" y="240" width="140" height="440" rx="3"/><text class="t" x="870" y="460" font-size="14">KİTAP</text>
+<rect class="ent" x="560" y="40" width="140" height="40"/><text class="t" x="630" y="60">YAZAR</text>
+<rect class="ent" x="830" y="40" width="130" height="40"/><text class="t" x="895" y="60">YAYINEVİ</text>
+<rect class="ent" x="430" y="380" width="130" height="40"/><text class="t" x="495" y="400">REVIEW</text>
+<rect class="ent" x="430" y="590" width="140" height="40"/><text class="t" x="500" y="610">OKUMA LİSTESİ</text>
+<rect class="ent" x="430" y="700" width="120" height="40"/><text class="t" x="490" y="720">TÜR</text>
+<!-- zayıf varlık: çift kenar -->
+<rect class="ent" x="430" y="800" width="150" height="40"/><rect x="434" y="804" width="142" height="32" fill="none" stroke="#2c3e46" stroke-width="1.2"/>
+<text class="t" x="505" y="820">OKUMA HEDEFİ</text>
+
+<!-- ===================== ilişkiler ===================== -->
+<g>
+  <polygon class="rel" points="575,150 630,126 685,150 630,174"/><text class="r" x="630" y="150">YAZDI</text>
+  <polygon class="rel" points="835,150 895,126 955,150 895,174"/><text class="r" x="895" y="150">YAYINLADI</text>
+  <polygon class="rel" points="270,280 330,256 390,280 330,304"/><text class="r" x="330" y="280">OKUYOR</text>
+  <polygon class="rel" points="245,400 300,376 355,400 300,424"/><text class="r" x="300" y="400">PAYLAŞTI</text>
+  <polygon class="rel" points="620,400 680,376 740,400 680,424"/><text class="r" x="680" y="400">HAKKINDA</text>
+  <polygon class="rel" points="245,490 300,466 355,490 300,514"/><text class="r" x="300" y="490">BEĞENDİ</text>
+  <polygon class="rel" points="245,610 300,586 355,610 300,634"/><text class="r" x="300" y="610">SAHİP</text>
+  <polygon class="rel" points="635,610 690,586 745,610 690,634"/><text class="r" x="690" y="610">LİSTEDE</text>
+  <polygon class="rel" points="245,720 300,696 355,720 300,744"/><text class="r" x="300" y="720">İLGİ</text>
+  <polygon class="rel" points="640,720 690,696 740,720 690,744"/><text class="r" x="690" y="720">TÜRÜ</text>
+  <!-- tanımlayıcı ilişki: çift kenarlı eşkenar dörtgen -->
+  <polygon class="rel" points="238,820 300,794 362,820 300,846"/>
+  <polygon points="248,820 300,799 352,820 300,841" fill="none" stroke="#8a6d1e" stroke-width="1.2"/>
+  <text class="r" x="300" y="820">HEDEF KOYAR</text>
+  <polygon class="rel" points="75,925 130,901 185,925 130,949"/><text class="r" x="130" y="925">TAKİP</text>
+</g>
+
+<!-- ===================== nitelikler ===================== -->
+<g>
+  <ellipse class="att" cx="280" cy="30" rx="48" ry="14"/><text class="at" x="280" y="30" text-decoration="underline">kullanici_id</text>
+  <ellipse class="att" cx="395" cy="30" rx="54" ry="14"/><text class="at" x="395" y="30" text-decoration="underline">kullanici_adi</text>
+  <ellipse class="att" cx="495" cy="30" rx="36" ry="14"/><text class="at" x="495" y="30" text-decoration="underline">eposta</text>
+  <ellipse class="att" cx="470" cy="140" rx="52" ry="14"/><text class="at" x="470" y="140">atanma_tarihi</text>
+  <ellipse class="att" cx="770" cy="28" rx="42" ry="14"/><text class="at" x="770" y="28" text-decoration="underline">yazar_id</text>
+  <ellipse class="att" cx="1000" cy="110" rx="52" ry="14"/><text class="at" x="1000" y="110" text-decoration="underline">yayinevi_id</text>
+
+  <ellipse class="att" cx="300" cy="212" rx="34" ry="14"/><text class="at" x="300" y="212">durum</text>
+  <ellipse class="att" cx="420" cy="226" rx="56" ry="14"/><text class="at" x="420" y="226">baslama_tarihi</text>
+  <ellipse class="att" cx="535" cy="240" rx="46" ry="14"/><text class="at" x="535" y="240">bitis_tarihi</text>
+  <ellipse class="att" cx="470" cy="330" rx="66" ry="14"/><text class="at" x="470" y="330">guncelleme_tarihi</text>
+  <ellipse class="att" cx="640" cy="330" rx="58" ry="14"/><text class="at" x="640" y="330">eklenme_tarihi</text>
+
+  <ellipse class="att" cx="395" cy="452" rx="30" ry="14"/><text class="at" x="395" y="452">puan</text>
+  <ellipse class="att" cx="590" cy="455" rx="34" ry="14"/><text class="at" x="590" y="455">metin</text>
+  <ellipse class="att" cx="700" cy="458" rx="44" ry="14"/><text class="at" x="700" y="458" text-decoration="underline">review_id</text>
+  <ellipse class="att" cx="300" cy="545" rx="52" ry="14"/><text class="at" x="300" y="545">begeni_tarihi</text>
+
+  <ellipse class="att" cx="450" cy="665" rx="36" ry="14"/><text class="at" x="450" y="665" text-decoration="underline">liste_id</text>
+  <ellipse class="att" cx="545" cy="668" rx="44" ry="14"/><text class="at" x="545" y="668">ad, gizli</text>
+  <ellipse class="att" cx="650" cy="662" rx="26" ry="14"/><text class="at" x="650" y="662">sira</text>
+  <ellipse class="att" cx="745" cy="665" rx="50" ry="14"/><text class="at" x="745" y="665">eklenme_tarihi</text>
+
+  <ellipse class="att" cx="390" cy="772" rx="54" ry="14"/><text class="at" x="390" y="772">eklenme_tarihi</text>
+  <ellipse class="att" cx="530" cy="772" rx="30" ry="14"/><text class="at" x="530" y="772" text-decoration="underline">tur_id</text>
+
+  <ellipse class="att" cx="640" cy="795" rx="24" ry="14"/><text class="at" x="640" y="795">yil</text>
+  <line x1="630" y1="803" x2="650" y2="803" stroke="#33434a" stroke-dasharray="3 2"/>
+  <ellipse class="att" cx="660" cy="848" rx="48" ry="14"/><text class="at" x="660" y="848">hedef_kitap</text>
+  <ellipse class="att" cx="530" cy="880" rx="50" ry="14"/><text class="at" x="530" y="880">hedef_sayfa</text>
+
+  <ellipse class="att" cx="285" cy="935" rx="48" ry="14"/><text class="at" x="285" y="935">takip_tarihi</text>
+
+  <ellipse class="att" cx="1005" cy="300" rx="44" ry="14"/><text class="at" x="1005" y="300" text-decoration="underline">kitap_id</text>
+  <ellipse class="att" cx="1005" cy="345" rx="30" ry="14"/><text class="at" x="1005" y="345" text-decoration="underline">isbn</text>
+  <ellipse class="att" cx="1005" cy="390" rx="34" ry="14"/><text class="at" x="1005" y="390">baslik</text>
+  <ellipse class="att" cx="1005" cy="435" rx="52" ry="14"/><text class="at" x="1005" y="435">sayfa_sayisi</text>
+  <ellipse class="att" cx="1005" cy="485" rx="58" ry="14" stroke-dasharray="4 3"/><text class="at" x="1005" y="485">ortalama_puan</text>
+</g>
+
+<!-- ===================== kardinaliteler ===================== -->
+<g class="k">
+  <text x="618" y="102">M</text><text x="826" y="230">N</text>
+  <text x="900" y="102">1</text><text x="900" y="226">N</text>
+  <text x="210" y="273">M</text><text x="783" y="273">N</text>
+  <text x="210" y="393">1</text><text x="414" y="393">N</text><text x="600" y="393">N</text><text x="786" y="393">1</text>
+  <text x="210" y="483">M</text><text x="500" y="440">N</text>
+  <text x="210" y="603">1</text><text x="414" y="603">N</text><text x="580" y="603">M</text><text x="783" y="603">N</text>
+  <text x="210" y="713">M</text><text x="414" y="713">N</text><text x="560" y="713">M</text><text x="876" y="700">N</text>
+  <text x="210" y="813">1</text><text x="414" y="813">N</text>
+  <text x="52" y="890">M</text><text x="178" y="890">N</text>
+</g>
+<text x="20" y="975" font-size="10.5" fill="#33434a">takip eden (M) · takip edilen (N)</text>
+
+<!-- ===================== gösterim ===================== -->
+<g transform="translate(700 870)" font-size="10.5" fill="#33434a">
+  <rect x="0" y="0" width="350" height="104" rx="4" fill="#fafbfb" stroke="#d6dcdf"/>
+  <path d="M12 18 H52" stroke="#2c3e46" stroke-width="5"/><path d="M12 18 H52" stroke="#fff" stroke-width="2"/>
+  <text x="60" y="22">tam katılım</text>
+  <circle cx="200" cy="18" r="9" fill="#fff" stroke="#2c3e46"/><text x="200" y="18" text-anchor="middle" dominant-baseline="central" font-weight="700">d</text>
+  <text x="215" y="22">ayrık özelleşme</text>
+  <rect x="12" y="34" width="40" height="18" fill="#fff" stroke="#2c3e46"/><rect x="15" y="37" width="34" height="12" fill="none" stroke="#2c3e46"/>
+  <text x="60" y="47">zayıf varlık</text>
+  <polygon points="180,43 200,34 220,43 200,52" fill="#fff8ea" stroke="#8a6d1e"/><polygon points="186,43 200,37 214,43 200,49" fill="none" stroke="#8a6d1e"/>
+  <text x="228" y="47">tanımlayıcı ilişki</text>
+  <ellipse cx="32" cy="72" rx="20" ry="9" fill="#fff" stroke="#8a979d"/><text x="32" y="72" text-anchor="middle" dominant-baseline="central" text-decoration="underline">id</text>
+  <text x="60" y="76">anahtar nitelik</text>
+  <ellipse cx="200" cy="72" rx="20" ry="9" fill="#fff" stroke="#8a979d" stroke-dasharray="4 3"/>
+  <text x="228" y="76">türetilmiş nitelik</text>
+  <text x="12" y="96">yil: kısmi anahtar (kesikli alt çizgi)</text>
+</g>
+</svg>
