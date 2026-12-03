@@ -55,7 +55,7 @@
     <tr><td>Emine Betül Önal</td><td>241101030</td><td>eminebetulonal@etu.edu.tr</td></tr>
     <tr><td>Erhan Hıdır Mersin</td><td>241101002</td><td>emersin@etu.edu.tr</td></tr>
   </table>
-  <p class="kucuk" style="margin-top:14pt">Teslim: 3 Aralık 2026 · Kaynak kod ve tüm tasarım dosyaları: <code>github.com/EmineBetulOnal/Okuma-Listem</code></p>
+  <p class="kucuk" style="margin-top:14pt">Teslim: 3 Aralık 2026 · Kaynak kod ve tüm tasarım dosyaları: <a href="https://github.com/EmineBetulOnal/Okuma-Listem"><code>https://github.com/EmineBetulOnal/Okuma-Listem</code></a></p>
   <p class="kucuk">VTYS: PostgreSQL 16 · Uygulama: üç katmanlı web uygulaması (React · ASP.NET Core / .NET 10 · PostgreSQL)</p>
 </section>
 
@@ -741,8 +741,9 @@ COMMIT;</pre>
 </table>
 
 <h1 style="break-before:auto; margin-top:16pt">Ek B. Çalıştırma</h1>
-<p>Gereken tek şey Docker Desktop. Depo klasöründe:</p>
-<pre>docker compose -f deploy/docker-compose.yml up --build        # tüm sistem: http://localhost:3000
+<p>Kaynak kod: <a href="https://github.com/EmineBetulOnal/Okuma-Listem">https://github.com/EmineBetulOnal/Okuma-Listem</a>. Gereken tek şey Docker Desktop (ve depoyu indirmek için Git). Depo klasöründe:</p>
+<pre>git clone https://github.com/EmineBetulOnal/Okuma-Listem.git && cd Okuma-Listem
+docker compose -f deploy/docker-compose.yml up --build        # tüm sistem: http://localhost:3000
 docker compose -f deploy/docker-compose.yml run --rm seed     # sentetik veri (~40 sn)
 docker compose -f deploy/docker-compose.yml exec postgres psql -U okuma -d okuma_listem   # psql
 dotnet test --solution OkumaListem.slnx                       # testler (gerçek PostgreSQL ile)</pre>
