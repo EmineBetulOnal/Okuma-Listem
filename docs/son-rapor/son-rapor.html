@@ -122,6 +122,7 @@
 <!-- ============================== 3 ============================== -->
 <h1>3. Kavramsal Tasarım (EER)</h1>
 <p>Model <b>10 varlık</b> (biri zayıf varlık) ve <b>12 ilişkiden</b> oluşur. Merkezde OKUYUCU ve KİTAP vardır: okurun bütün etkinlikleri (rafa koyma, review, liste, beğeni) bu iki varlık arasında kurulur. KULLANICI üst sınıfı, OKUYUCU ve YÖNETİCİ alt sınıflarına <b>ayrık (d) ve tam</b> katılımla özelleşir. TAKİP, OKUYUCU üzerinde özyinelemeli bir ilişkidir. OKUMA HEDEFİ, OKUYUCU'ya HEDEF KOYAR tanımlayıcı ilişkisiyle bağlı zayıf bir varlıktır.</p>
+<h2>3.1 EER diyagramı</h2>
 <figure>
   <img src="eer.svg" alt="Okuma Listem EER diyagramı">
   <figcaption>Şekil 1. Okuma Listem EER diyagramı (Chen gösterimi). Yer darlığı nedeniyle her varlığın anahtar ve önemli nitelikleri çizildi; tam nitelik listesi Tablo 1'dedir.</figcaption>
@@ -160,6 +161,7 @@
   <tr><td>TAKİP</td><td>Okuyucu – Okuyucu</td><td>M:N</td><td>Özyinelemeli; roller: takip eden, takip edilen. Nitelik: takip_tarihi. Okur kendini takip edemez.</td></tr>
   <tr><td>HEDEF KOYAR</td><td>Okuyucu – Okuma Hedefi</td><td>1:N</td><td>Tanımlayıcı ilişki; Okuma Hedefi tam katılım. Bir okur her yıl için en fazla bir hedef koyar.</td></tr>
 </table>
+<p><b>Tam katılım nerede sağlanıyor?</b> N tarafındaki tam katılımlar (review, liste, okuma hedefi) <code>NOT NULL</code> FK ile veritabanında garanti ediliyor; özelleşmenin tam katılımını bir constraint trigger denetliyor (Bölüm 5.5). Kitabın YAZDI ve TÜRÜ ilişkilerindeki tam katılımı ise veritabanında denetlenmiyor, <b>uygulama katmanında</b> sağlanıyor: katalog servisi yazarı ya da türü olmayan bir kitabı kaydetmeyi reddediyor ve kitapla bağlantı satırlarını tek transaction'da yazıyor. Veritabanına doğrudan yazan biri bu kuralı atlayabilir; bu bir sınırlama olarak Bölüm 7'de belirtildi.</p>
 
 <h2>3.4 Ara rapordan bu yana değişenler</h2>
 <p>Uygulama geliştirilirken modelde aşağıdaki değişiklikler yapıldı. Her birinin gerekçesi:</p>
@@ -170,7 +172,7 @@
   <tr><td><code>Yonetici.yetki_seviyesi</code> yerine <code>atanma_tarihi</code></td><td>Tek bir yönetici rolü yeterli oldu; yetki seviyesi hiçbir kararda kullanılmıyordu.</td></tr>
   <tr><td>Yazar: <code>ad, soyad, dogum_tarihi</code> → <code>ad_soyad, dogum_yili, biyografi</code></td><td>Tek adlı ve takma adlı yazarlar (ör. "Homeros"); çoğu yazar için yalnızca doğum yılı biliniyor.</td></tr>
   <tr><td><code>Okuma_Listesi.herkese_acik</code> → <code>gizli</code></td><td>Varsayılanı "açık" olan bir bayrak; profil gizliliğiyle aynı adlandırma.</td></tr>
-  <tr><td><code>Oneri_View</code>'a ek olarak <code>Oneri_MV</code> (materialized view)</td><td>Ölçümde view okur başına ~14–37 ms, MV 0,05–0,5 ms sürdü (Bölüm 5.9). MV'yi arka plandaki worker tazeliyor.</td></tr>
+  <tr><td><code>Oneri_View</code>'a ek olarak <code>Oneri_MV</code> (materialized view)</td><td>Ölçümde view okur başına ortalama 1,1 ms (en çok beğenen okurda 15,9 ms), MV 0,04 ms sürdü; MV süresi okurun etkinliğinden bağımsız (Bölüm 5.9). MV'yi arka plandaki worker tazeliyor.</td></tr>
   <tr><td><code>Kitap.ortalama_puan</code> için REVOKE yerine sütun düzeyinde GRANT + SECURITY DEFINER trigger</td><td>Okuyucu rolü <code>kitap</code> tablosuna hiç yazamıyor; ortalamayı yalnızca trigger, kendi sahibinin yetkisiyle güncelliyor (Bölüm 5.5).</td></tr>
   <tr><td>Teknik tablolar: <code>Olay_Kutusu</code>, <code>Oneri_MV_Durum</code></td><td>İş verisi değil: transactional outbox (Bölüm 5.11) ve MV'nin son yenilenme zamanı.</td></tr>
 </table>
@@ -443,13 +445,13 @@ CREATE INDEX ix_oneri_mv_sira ON oneri_mv (kullanici_id, sira) INCLUDE (kitap_id
 <p>PostgreSQL birincil anahtar ve UNIQUE kısıtları için indeksi kendisi oluşturur. Bunlara ek olarak, sorgu desenlerine göre şu indeksler tanımlandı:</p>
 <table>
   <tr><th style="width:38%">İndeks</th><th>Desteklediği sorgu</th><th class="s">Boyut</th></tr>
-  <tr><td><code>okuma_durumu (kullanici_id, durum)</code></td><td>Kütüphanem: okurun rafı, durum filtresi ve raf başına sayılar</td><td class="s">2,4 MB</td></tr>
-  <tr><td><code>okuma_durumu (kitap_id, durum)</code></td><td>Kitap Detayı "şu an okuyanlar", Kitap Ara okur sayıları, kitap başına DNF</td><td class="s">3,4 MB</td></tr>
-  <tr><td><code>okuma_durumu (durum, guncelleme_tarihi)</code></td><td>Dönemsel istatistikler, sosyal akış</td><td class="s">4,4 MB</td></tr>
-  <tr><td><code>review (kitap_id, puan)</code></td><td>Kitabın puan dağılımı (yalnızca indeksten okunur)</td><td class="s">1,2 MB</td></tr>
-  <tr><td><code>kitap (baslik)</code></td><td>Alfabetik gezinme, tam başlık araması</td><td class="s">240 kB</td></tr>
-  <tr><td><code>kitap_tur (tur_id)</code></td><td>Tür filtresi; tür silinirken RESTRICT denetimi</td><td class="s">272 kB</td></tr>
-  <tr><td><code>review_begeni (review_id)</code></td><td>Review başına beğeni sayısı (uçtan uca denemede bulundu)</td><td class="s">1,8 MB</td></tr>
+  <tr><td><code>okuma_durumu (kullanici_id, durum)</code></td><td>Kütüphanem: okurun rafı, durum filtresi ve raf başına sayılar</td><td class="s">3,1 MB</td></tr>
+  <tr><td><code>okuma_durumu (kitap_id, durum)</code></td><td>Kitap Detayı "şu an okuyanlar", Kitap Ara okur sayıları, kitap başına DNF</td><td class="s">4,4 MB</td></tr>
+  <tr><td><code>okuma_durumu (durum, guncelleme_tarihi)</code></td><td>Dönemsel istatistikler, sosyal akış</td><td class="s">5,8 MB</td></tr>
+  <tr><td><code>review (kitap_id, puan)</code></td><td>Kitabın puan dağılımı (yalnızca indeksten okunur)</td><td class="s">1,6 MB</td></tr>
+  <tr><td><code>kitap (baslik)</code></td><td>Alfabetik gezinme, tam başlık araması</td><td class="s">448 kB</td></tr>
+  <tr><td><code>kitap_tur (tur_id)</code></td><td>Tür filtresi; tür silinirken RESTRICT denetimi</td><td class="s">320 kB</td></tr>
+  <tr><td><code>review_begeni (review_id)</code></td><td>Review başına beğeni sayısı (uçtan uca denemede bulundu)</td><td class="s">2,3 MB</td></tr>
   <tr><td><code>review (kitap_id, kullanici_id) WHERE puan &gt;= 4</code></td><td>Öneri: aynı kitabı beğenen okurlar (kısmi indeks)</td><td class="s"></td></tr>
   <tr><td><code>takip (takip_edilen_id)</code></td><td>Takipçi listesi ve takipçi sayısı</td><td class="s"></td></tr>
   <tr><td><code>oneri_mv (kullanici_id, sira) INCLUDE (…)</code></td><td>Önerilerim: sıralama gerektirmeyen index-only scan</td><td class="s"></td></tr>
@@ -460,61 +462,63 @@ CREATE INDEX ix_oneri_mv_sira ON oneri_mv (kullanici_id, sira) INCLUDE (kitap_id
 <h3>Yöntem</h3>
 <ul>
   <li>Ölçümler seed verisi yüklü veritabanında, önce <code>VACUUM (ANALYZE)</code> çalıştırılarak yapıldı.</li>
-  <li>Her sorgu 2 kez ısınma için çalıştırıldı, ardından 5 kez <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile ölçüldü ve <b>medyan</b> raporlandı.</li>
+  <li>Her sorgu 2 kez ısınma için çalıştırıldı, ardından 5 kez <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile ölçüldü ve <b>medyan</b> alındı. Ölçüm sırasında uygulama servisleri durduruldu. İndeks betiği üç kez çalıştırıldı; tabloda her hücre bu üç medyanın ortancasıdır, kat da bu değerlerden hesaplandı.</li>
+  <li>1 ms'nin altındaki süreler çalıştırmadan çalıştırmaya belirgin biçimde oynuyor (ör. RESTRICT denetimi üç çalıştırmada 16, 18 ve 45 kat). Bu yüzden küçük süreler üç ondalıkla verildi ve tabloya <b>okunan sayfa</b> sayısı da eklendi; sayfa sayıları her çalıştırmada aynı çıktı.</li>
   <li><b>İndekssiz ölçüm:</b> Yalnızca o satırdaki indeks bir alt-transaction içinde <code>DROP</code> edildi, ölçüldü ve geri alındı. Diğer indeksler yerinde kaldı; böylece tablo her indeksin <i>kendi</i> katkısını gösterir.</li>
   <li><b>"Sayfa"</b>, sorgunun okuduğu 8 kB'lık blok sayısıdır (<code>shared hit + read</code>). Veri önbellekte olduğu için farkı disk değil, okunan sayfa ve satır sayısı belirliyor.</li>
   <li>Betikler: <code>db/analysis/8-indeksler.sql</code>, <code>14-oneri.sql</code>.</li>
 </ul>
-<h3>İndeks performans karşılaştırması</h3>
-<table>
-  <tr><th>İndeks</th><th>Senaryo</th><th class="s">İndekssiz</th><th class="s">İndeksli</th><th class="s">Kat</th><th>Plan (önce → sonra)</th></tr>
-  <tr><td rowspan="2"><code>OD(kullanici_id, durum)</code></td><td>Kütüphanem: demo okurun "bitirildi" rafı</td><td class="s">0,66 ms</td><td class="s">0,19 ms</td><td class="s">3,6</td><td>PK scan + süzme → bu indeks</td></tr>
-  <tr><td>Tüm okurların raf özeti</td><td class="s">50,6 ms</td><td class="s">51,7 ms</td><td class="s">1,0</td><td>seq scan → seq scan</td></tr>
-  <tr><td rowspan="3"><code>OD(kitap_id, durum)</code></td><td>Kitap Detayı: raf sayıları</td><td class="s">8,97 ms</td><td class="s">0,03 ms</td><td class="s"><b>272</b></td><td>seq scan → index only scan</td></tr>
-  <tr><td>Kitap Ara: 20 kitabın okur sayısı</td><td class="s">150,3 ms</td><td class="s">0,64 ms</td><td class="s"><b>235</b></td><td>20 × seq scan → index only</td></tr>
-  <tr><td>Şu an okuyan sayısı (popüler kitap)</td><td class="s">3,92 ms</td><td class="s">0,61 ms</td><td class="s">6,4</td><td>süzme → bitmap index scan</td></tr>
-  <tr><td rowspan="2"><code>OD(durum, guncelleme_tarihi)</code></td><td>Son 30 günde en çok bitirilen 10 kitap</td><td class="s">30,6 ms</td><td class="s">6,8 ms</td><td class="s">4,5</td><td>seq scan → bitmap</td></tr>
-  <tr><td>Son 7 günde yarım bırakılanlar</td><td class="s">6,37 ms</td><td class="s">0,42 ms</td><td class="s">15</td><td>süzme → bitmap</td></tr>
-  <tr><td rowspan="2"><code>Review(kitap_id, puan)</code></td><td>Puan dağılımı (popüler kitap)</td><td class="s">0,18 ms</td><td class="s">0,04 ms</td><td class="s">4,3</td><td>bitmap heap → index only</td></tr>
-  <tr><td>Aynısı, review'da kitap indeksi yokken</td><td class="s">2,34 ms</td><td class="s">0,05 ms</td><td class="s"><b>51</b></td><td>seq scan → index only</td></tr>
-  <tr><td rowspan="3"><code>Kitap(baslik)</code></td><td>Tam başlık araması</td><td class="s">0,92 ms</td><td class="s">0,03 ms</td><td class="s">31</td><td>seq scan → bitmap</td></tr>
-  <tr><td>Alfabetik katalog, 51. sayfa</td><td class="s">7,07 ms</td><td class="s">0,53 ms</td><td class="s">13</td><td>seq scan + sort → index scan</td></tr>
-  <tr><td>İçerik araması <code>ILIKE '%bahçe%'</code></td><td class="s">7,64 ms</td><td class="s">7,38 ms</td><td class="s">1,0</td><td>seq scan → seq scan</td></tr>
-  <tr><td rowspan="2"><code>Kitap_Tur(tur_id)</code></td><td>Tür silinirken RESTRICT denetimi</td><td class="s">1,09 ms</td><td class="s">0,02 ms</td><td class="s"><b>72</b></td><td>seq scan → index only</td></tr>
-  <tr><td>Bir türün en yüksek puanlı 20 kitabı</td><td class="s">3,85 ms</td><td class="s">3,04 ms</td><td class="s">1,3</td><td>seq scan → bitmap</td></tr>
-  <tr><td><code>Review_Begeni(review_id)</code></td><td>Popüler kitabın en çok beğenilen 3 review'u (189 review)</td><td class="s">605 ms</td><td class="s">1,8 ms</td><td class="s"><b>337</b></td><td>189 × seq scan → index only</td></tr>
+<h3 style="break-before: page">İndeks performans karşılaştırması</h3>
+<table style="font-size:8.4pt">
+  <tr><th style="width:19%">İndeks</th><th style="width:22%">Senaryo</th><th class="s" style="width:9%">İndekssiz (ms)</th><th class="s" style="width:9%">İndeksli (ms)</th><th class="s" style="width:5%">Kat</th><th class="s" style="width:12%">Sayfa</th><th>Plan (önce → sonra)</th></tr>
+  <tr><td rowspan="2"><code>OD(kullanici_id, durum)</code></td><td>Kütüphanem: demo okurun "bitirildi" rafı</td><td class="s">0,355</td><td class="s">0,491</td><td class="s">0,7</td><td class="s">565 → 476</td><td>PK scan + süzme → bu indeks</td></tr>
+  <tr><td>Tüm okurların raf özeti</td><td class="s">73,590</td><td class="s">76,781</td><td class="s">1,0</td><td class="s">2.426 → 2.426</td><td>seq scan → seq scan</td></tr>
+  <tr><td rowspan="3"><code>OD(kitap_id, durum)</code></td><td>Kitap Detayı: raf sayıları</td><td class="s">13,100</td><td class="s">0,063</td><td class="s"><b>208</b></td><td class="s">2.463 → 4</td><td>seq scan → index only scan</td></tr>
+  <tr><td>Kitap Ara: 20 kitabın okur sayısı</td><td class="s">243,061</td><td class="s">1,412</td><td class="s"><b>172</b></td><td class="s">48.524 → 78</td><td>20 × seq scan → index only</td></tr>
+  <tr><td>Şu an okuyan sayısı (popüler kitap)</td><td class="s">6,192</td><td class="s">0,931</td><td class="s">6,7</td><td class="s">2.494 → 123</td><td>süzme → bitmap index scan</td></tr>
+  <tr><td rowspan="2"><code>OD(durum, guncelleme_tarihi)</code></td><td>Son 30 günde en çok bitirilen 10 kitap</td><td class="s">42,250</td><td class="s">9,332</td><td class="s">4,5</td><td class="s">2.426 → 2.441</td><td>seq scan → bitmap</td></tr>
+  <tr><td>Son 7 günde yarım bırakılanlar</td><td class="s">8,244</td><td class="s">0,408</td><td class="s">20</td><td class="s">2.826 → 305</td><td>süzme → bitmap</td></tr>
+  <tr><td rowspan="2"><code>Review(kitap_id, puan)</code></td><td>Puan dağılımı (popüler kitap)</td><td class="s">0,194</td><td class="s">0,070</td><td class="s">2,8</td><td class="s">213 → 3</td><td>bitmap heap → index only</td></tr>
+  <tr><td>Aynısı, review'da kitap indeksi yokken</td><td class="s">3,276</td><td class="s">0,060</td><td class="s"><b>55</b></td><td class="s">669 → 3</td><td>seq scan → index only</td></tr>
+  <tr><td rowspan="3"><code>Kitap(baslik)</code></td><td>Tam başlık araması</td><td class="s">1,613</td><td class="s">0,029</td><td class="s"><b>56</b></td><td class="s">686 → 2</td><td>seq scan → bitmap</td></tr>
+  <tr><td>Alfabetik katalog, 51. sayfa</td><td class="s">9,674</td><td class="s">1,046</td><td class="s">9,2</td><td class="s">686 → 1.016</td><td>seq scan + sort → index scan</td></tr>
+  <tr><td>İçerik araması <code>ILIKE '%bahçe%'</code></td><td class="s">10,780</td><td class="s">10,949</td><td class="s">1,0</td><td class="s">686 → 686</td><td>seq scan → seq scan</td></tr>
+  <tr><td rowspan="2"><code>Kitap_Tur(tur_id)</code></td><td>Tür silinirken RESTRICT denetimi</td><td class="s">0,969</td><td class="s">0,052</td><td class="s">19</td><td class="s">162 → 2</td><td>seq scan → index only</td></tr>
+  <tr><td>Bir türün en yüksek puanlı 20 kitabı</td><td class="s">5,524</td><td class="s">4,638</td><td class="s">1,2</td><td class="s">848 → 850</td><td>seq scan → bitmap</td></tr>
+  <tr><td><code>Review_Begeni(review_id)</code></td><td>Popüler kitabın en çok beğenilen 3 review'u (271 review)</td><td class="s">998,694</td><td class="s">2,409</td><td class="s"><b>415</b></td><td class="s">128.922 → 593</td><td>271 × seq scan → index only</td></tr>
 </table>
-<p class="kucuk">OD = Okuma_Durumu. Kaynak: <code>db/analysis/8-indeksler.md</code> (PostgreSQL 16, 280.259 okuma kaydı).</p>
-<p><b>Örnek plan: "şu an okuyanlar" (en popüler kitap).</b> İndeks yokken planlayıcı <code>durum</code> üzerindeki başka bir indeksi kullanıyor, 20.405 satır getirip 20.335'ini <code>kitap_id</code> ile süzüyor ve 2.426 sayfa okuyor. <code>(kitap_id, durum)</code> indeksiyle iki koşul da indekste karşılanıyor; yalnızca 70 satır ve 67 sayfa okunuyor.</p>
+<p class="kucuk">OD = Okuma_Durumu. Sayfa = okunan 8 kB'lık blok (indekssiz → indeksli). Betik: <code>db/analysis/8-indeksler.sql</code>; ölçüm 3 Aralık 2026, PostgreSQL 16, 280.259 okuma kaydı, 6.000 okur.</p>
+<p><b>Demo okurun rafında indeks kazanç sağlamıyor.</b> <code>okuma_durumu</code>'nun PK'si <code>(kullanici_id, kitap_id)</code> olduğu için tek bir okurun satırları indeks olmadan da PK üzerinden bulunuyor; okurun birkaç yüz satırı içinde <code>durum</code> süzmesi çok ucuz. Fark ölçüm gürültüsü içinde (sayfa: 565 → 476). Bu indeks okur arttıkça durum filtresini ve raf sayaçlarını indeksten karşılamak için tutuldu; bu veri boyutunda ölçülebilir bir kazancı yok.</p>
+<p><b>Örnek plan: "şu an okuyanlar" (en popüler kitap).</b> İndeks yokken planlayıcı <code>durum</code> üzerindeki başka bir indeksi kullanıyor, 20.430 satır getirip 20.339'unu <code>kitap_id</code> ile süzüyor ve 2.424 heap sayfası okuyor. <code>(kitap_id, durum)</code> indeksiyle iki koşul da indekste karşılanıyor; yalnızca 91 satır ve 88 heap sayfası okunuyor. Plan çıktıları tek bir çalıştırmadandır; başlıklardaki süreler tablodaki medyanlardır.</p>
 <div class="iki">
-<pre>-- İndekssiz: 5,0 ms
-Bitmap Heap Scan on okuma_durumu (rows=70)
+<pre>-- İndekssiz (medyan 6,192 ms)
+Bitmap Heap Scan on okuma_durumu (rows=91)
   Recheck Cond: (durum = 'okunuyor')
   Filter: (kitap_id = 1)
-  Rows Removed by Filter: 20335
-  Heap Blocks: exact=2426
+  Rows Removed by Filter: 20339
+  Heap Blocks: exact=2424
   -&gt; Bitmap Index Scan
-     on ix_okuma_durumu_durum_tarih (rows=20405)</pre>
-<pre>-- İndeksli: 0,8 ms
-Bitmap Heap Scan on okuma_durumu (rows=70)
+     on ix_okuma_durumu_durum_tarih (rows=20430)</pre>
+<pre>-- İndeksli (medyan 0,931 ms)
+Bitmap Heap Scan on okuma_durumu (rows=91)
   Recheck Cond: ((kitap_id = 1)
                  AND (durum = 'okunuyor'))
-  Heap Blocks: exact=67
+  Heap Blocks: exact=88
   -&gt; Bitmap Index Scan
-     on ix_okuma_durumu_kitap_durum (rows=70)</pre>
+     on ix_okuma_durumu_kitap_durum (rows=91)</pre>
 </div>
-<p><b>Sorgu tasarımının etkisi: Kitap Ara "en çok okunan" sıralaması.</b> İlk sürümde her kitap için <code>okuma_durumu</code>'nu sayan ilişkili bir alt sorgu vardı. İndeks olmadan 20.000 kitapta <b>~118 saniye</b> sürüyordu. Sorgu yeniden yazıldı: önce okur sayıları tek bir <code>GROUP BY</code> ile hesaplanıyor, ayrıntılar yalnızca sayfadaki 20 kitap için birleştiriliyor. Yeni sürüm indekssiz 228 ms, <code>(kitap_id, durum)</code> indeksiyle 61 ms sürüyor. İkisi birlikte sayfayı <b>2 dakikadan 0,06 saniyeye</b> indirdi.</p>
-<p><b>Yorum.</b> En büyük kazanç <code>(kitap_id, durum)</code> indeksinden geldi: kitap başına yapılan her sayım bu indeks olmadan 280 bin satırı tarıyor, indeksle tabloya hiç gidilmiyor (index-only scan). Tablonun tamamını okuyan toplu sorgularda (tüm okurların raf özeti, <code>ILIKE '%…%'</code> içerik araması) indeksin faydası yok; seq scan bu sorgular için doğru plan. İçerik araması için <code>pg_trgm</code> GIN indeksi gerekir (Bölüm 7). Zaman penceresi daraldıkça <code>(durum, guncelleme_tarihi)</code> indeksinin kazancı artıyor: 30 günde 4,5 kat, 7 günde 15 kat.</p>
+<p><b>Sorgu tasarımının etkisi: Kitap Ara "en çok okunan" sıralaması.</b> İlk sürümde her kitap için <code>okuma_durumu</code>'nu sayan ilişkili bir alt sorgu vardı. İndeks olmadan 20.000 kitapta <b>~118 saniye</b> sürüyordu. Sorgu yeniden yazıldı: önce okur sayıları tek bir <code>GROUP BY</code> ile hesaplanıyor, ayrıntılar yalnızca sayfadaki 20 kitap için birleştiriliyor. Geliştirme sırasındaki ölçümde yeni sürüm indekssiz 228 ms, <code>(kitap_id, durum)</code> indeksiyle 61 ms sürdü. İkisi birlikte sayfayı <b>2 dakikadan 0,06 saniyeye</b> indirdi.</p>
+<p><b>Yorum.</b> En büyük kazanç <code>(kitap_id, durum)</code> indeksinden geldi: kitap başına yapılan her sayım bu indeks olmadan 280 bin satırı tarıyor, indeksle tabloya hiç gidilmiyor (index-only scan). Tablonun tamamını okuyan toplu sorgularda (tüm okurların raf özeti, <code>ILIKE '%…%'</code> içerik araması) indeksin faydası yok; seq scan bu sorgular için doğru plan. İçerik araması için <code>pg_trgm</code> GIN indeksi gerekir (Bölüm 7). Zaman penceresi daraldıkça <code>(durum, guncelleme_tarihi)</code> indeksinin kazancı artıyor: 30 günde 4,5 kat, 7 günde 20 kat. En büyük tekil kazanç ise sonradan eklenen <code>review_begeni(review_id)</code> indeksinde: popüler kitabın 271 review'unun her biri için yapılan sıralı tarama kalkınca sorgu 1 saniyeden 2,4 ms'ye indi.</p>
 
 <h3>Karmaşık analitik sorgular</h3>
-<p>Proje rehberinin istediği beş analitik sorgunun her biri en az üç tabloyu birleştiriyor, alt sorgu içeriyor ve GROUP BY / HAVING veya pencere fonksiyonu kullanıyor. Sorgular yönetici İstatistik Raporları ve Önerilerim sayfalarının gerçek sorgularıdır. Süreler bu rapor için 2 Aralık 2026'da, yukarıdaki veriyle <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile ölçüldü.</p>
+<p>Proje rehberinin istediği beş analitik sorgunun her biri en az üç tabloyu birleştiriyor, alt sorgu içeriyor ve GROUP BY / HAVING veya pencere fonksiyonu kullanıyor. Sorgular yönetici İstatistik Raporları ve Önerilerim sayfalarının gerçek sorgularıdır. Süreler 3 Aralık 2026'da, yukarıdaki veriyle ve aynı yöntemle (2 ısınma + 5 ölçümün medyanı, <code>EXPLAIN ANALYZE</code>) ölçüldü; dönemli raporlarda dönem 30 gündür.</p>
 <table>
   <tr><th style="width:4%">#</th><th style="width:21%">Sorgu</th><th>Tablolar</th><th style="width:30%">Özellikler</th><th class="s">Süre</th></tr>
-  <tr><td>S1</td><td>En popüler kitaplar (son 30 gün)</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>FROM'da alt sorgu, GROUP BY + FILTER, ilişkili alt sorgu (<code>string_agg</code>)</td><td class="s">36,5 ms</td></tr>
-  <tr><td>S2</td><td>En yüksek DNF oranlı kitaplar</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>GROUP BY + <b>HAVING count(*) ≥ 20</b>, alt sorgu</td><td class="s">61,2 ms</td></tr>
-  <tr><td>S3</td><td>Tür bazında okuma (son 30 gün)</td><td>tur, kitap_tur, okuma_durumu, review, kullanici_ilgi</td><td>LEFT JOIN alt sorgu, <code>count(DISTINCT)</code>, 3 ilişkili alt sorgu</td><td class="s">214,0 ms</td></tr>
-  <tr><td>S4</td><td>En aktif okurlar (son 30 gün)</td><td>okuma_durumu, kitap, kullanici, review, review_begeni</td><td>GROUP BY + sum, ilişkili alt sorgu</td><td class="s">81,9 ms</td></tr>
-  <tr><td>S5</td><td>Önerilerim (Oneri_View)</td><td>review (×3), kullanici_ilgi (×2), okuma_durumu, kitap, kullanici</td><td>öz-birleşim, <b>row_number() OVER (PARTITION BY)</b>, EXISTS / NOT EXISTS</td><td class="s">37,1 ms</td></tr>
+  <tr><td>S1</td><td>En popüler kitaplar (son 30 gün)</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>FROM'da alt sorgu, GROUP BY + FILTER, ilişkili alt sorgu (<code>string_agg</code>)</td><td class="s">53,1 ms</td></tr>
+  <tr><td>S2</td><td>En yüksek DNF oranlı kitaplar</td><td>okuma_durumu, kitap, kitap_yazar, yazar</td><td>GROUP BY + <b>HAVING count(*) ≥ 20</b>, alt sorgu</td><td class="s">72,3 ms</td></tr>
+  <tr><td>S3</td><td>Tür bazında okuma (son 30 gün)</td><td>tur, kitap_tur, okuma_durumu, review, kullanici_ilgi</td><td>LEFT JOIN alt sorgu, <code>count(DISTINCT)</code>, 3 ilişkili alt sorgu</td><td class="s">258,0 ms</td></tr>
+  <tr><td>S4</td><td>En aktif okurlar (son 30 gün)</td><td>okuma_durumu, kitap, kullanici, review, review_begeni</td><td>GROUP BY + sum, ilişkili alt sorgu</td><td class="s">53,5 ms</td></tr>
+  <tr><td>S5</td><td>Önerilerim (Oneri_View)</td><td>review (×3), kullanici_ilgi (×2), okuma_durumu, kitap, kullanici</td><td>öz-birleşim, <b>row_number() OVER (PARTITION BY)</b>, EXISTS / NOT EXISTS</td><td class="s">1,9 ms</td></tr>
 </table>
 <h3>S2: En yüksek DNF oranı (GROUP BY / HAVING)</h3>
 <pre>SELECT k.kitap_id, k.baslik,
@@ -531,7 +535,7 @@ Bitmap Heap Scan on okuma_durumu (rows=70)
   JOIN kitap k USING (kitap_id)
  ORDER BY dnf_orani DESC, s.baslayan DESC, k.kitap_id
  LIMIT @limit;</pre>
-<p>DNF oranı, kitabı bitirenler ile yarım bırakanlar içinde bırakanların payıdır. Plan: <code>okuma_durumu</code> taranır (184 bin satır bitirildi/DNF), HashAggregate kitap başına gruplar, HAVING 1.373 kitaba indirir, Hash Join ile kitap bilgisi eklenir, Sort + Limit ilk 10'u alır. Toplam 61 ms. Satırların %66'sı koşulu sağladığı için planlayıcı haklı olarak indeks yerine sıralı tarama seçiyor.</p>
+<p>DNF oranı, kitabı bitirenler ile yarım bırakanlar içinde bırakanların payıdır. Plan: <code>okuma_durumu</code> taranır (184 bin satır bitirildi/DNF), HashAggregate kitap başına gruplar, HAVING 1.373 kitaba indirir, Hash Join ile kitap bilgisi eklenir, Sort + Limit ilk 10'u alır. Toplam 72 ms. Satırların %66'sı koşulu sağladığı için planlayıcı haklı olarak indeks yerine sıralı tarama seçiyor.</p>
 <h3>S3: Tür bazında okuma</h3>
 <pre>SELECT t.tur_id, t.ad,
        (SELECT count(*)::int FROM kitap_tur x WHERE x.tur_id = t.tur_id) AS kitap_sayisi,
@@ -548,7 +552,7 @@ Bitmap Heap Scan on okuma_durumu (rows=70)
               WHERE @gun::int IS NULL OR od.guncelleme_tarihi &gt;= now() - make_interval(days =&gt; @gun)
               GROUP BY kt.tur_id) o USING (tur_id)
  ORDER BY raf_kaydi DESC, t.ad;</pre>
-<p>En ağır rapor bu. <code>kitap_tur ⋈ okuma_durumu</code> birleşimi son 30 günde 73 bin satır üretiyor ve <code>count(DISTINCT)</code> bunların sıralanmasını gerektiriyor (GroupAggregate ← Sort). Türün ortalama puanını hesaplayan alt sorgu <code>ix_kitap_tur_tur</code> üzerinden bitmap scan ve <code>ix_review_kitap_puan</code> üzerinden <b>index-only scan</b> yapıyor; tabloya hiç gitmiyor. Tüm zamanlarda 419 ms, son 30 günde 141–214 ms. Bir yönetici raporu için kabul edilebilir. Daha büyük veride gecelik yenilenen bir <code>tur_istatistik_mv</code> önerilir.</p>
+<p>En ağır rapor bu. <code>kitap_tur ⋈ okuma_durumu</code> birleşimi son 30 günde 71 bin satır üretiyor ve <code>count(DISTINCT)</code> bunların sıralanmasını gerektiriyor (GroupAggregate ← Sort). Türün ortalama puanını hesaplayan alt sorgu <code>ix_kitap_tur_tur</code> üzerinden bitmap scan ve <code>ix_review_kitap_puan</code> üzerinden <b>index-only scan</b> yapıyor; tabloya hiç gitmiyor. Medyan süre son 30 günde 258 ms, tüm zamanlarda 633 ms. Bir yönetici raporu için kabul edilebilir. Daha büyük veride gecelik yenilenen bir <code>tur_istatistik_mv</code> önerilir.</p>
 <h3>S4: En aktif okurlar</h3>
 <pre>SELECT u.kullanici_id, u.kullanici_adi, u.ad_soyad, s.bitirilen, s.okunan_sayfa,
        (SELECT count(*)::int FROM review r JOIN review_begeni b USING (review_id)
@@ -560,7 +564,7 @@ Bitmap Heap Scan on okuma_durumu (rows=70)
          ORDER BY bitirilen DESC, okunan_sayfa DESC, od.kullanici_id LIMIT 10) s
   JOIN kullanici u USING (kullanici_id)
  ORDER BY s.bitirilen DESC, s.okunan_sayfa DESC, u.kullanici_id;</pre>
-<p><b>Tasarım kararı:</b> Önce okurlar gruplanıp ilk 10'a indiriliyor, pahalı alt sorgular (aldığı beğeni) yalnızca bu 10 okur için çalışıyor. Plan: paralel sıralı tarama + Hash Join (kitap) + kısmi/son HashAggregate, ardından 10 okur için <code>uq_review_kullanici_kitap</code> bitmap scan ve <code>ix_review_begeni_review</code> index-only scan. Toplam 82 ms.</p>
+<p><b>Tasarım kararı:</b> Önce okurlar gruplanıp ilk 10'a indiriliyor, pahalı alt sorgular (aldığı beğeni) yalnızca bu 10 okur için çalışıyor. Plan: paralel sıralı tarama + Hash Join (kitap) + kısmi/son HashAggregate, ardından 10 okur için <code>uq_review_kullanici_kitap</code> bitmap scan ve <code>ix_review_begeni_review</code> index-only scan. Toplam 54 ms.</p>
 <h3>S5: Öneri view'ı ve materialized view</h3>
 <p>S5'in planı view'ın tasarımını doğruluyor. Demo okur (196 raf kaydı) için:</p>
 <ul>
@@ -568,14 +572,15 @@ Bitmap Heap Scan on okuma_durumu (rows=70)
   <li>Her kitabı beğenen diğer okurlar <code>ix_review_begenilen</code> (kısmi indeks) üzerinden index-only scan ile geliyor; 185 aday okur çıkıyor.</li>
   <li>Ortak tür şartı (Nested Loop Semi Join) adayları 72'ye indiriyor.</li>
   <li><b>WindowAgg</b> (<code>row_number</code>) en benzer 50 okuru seçiyor.</li>
-  <li>Raf ve kendi review'ları Merge Anti Join ile çıkarılıyor, kitap başına gruplanıyor. Sonuç 739 aday kitap, toplam 37 ms.</li>
+  <li>Raf ve kendi review'ları Merge Anti Join ile çıkarılıyor, kitap başına gruplanıyor. Sonuç 739 aday kitap, toplam 1,9 ms (medyan).</li>
 </ul>
 <table>
-  <tr><th>Önerilerim kaynağı</th><th class="s">Ortalama (100 okur)</th><th class="s">p95</th><th class="s">Demo okur (bugün)</th><th>Plan</th></tr>
-  <tr><td><code>oneri_view</code> (anlık hesap)</td><td class="s">13,68 ms</td><td class="s">20,11 ms</td><td class="s">37,1 ms</td><td>yukarıdaki çok adımlı plan</td></tr>
-  <tr><td><code>oneri_mv</code></td><td class="s">0,05 ms</td><td class="s">0,12 ms</td><td class="s">0,50 ms</td><td>20 satırlık index-only scan, sıralama yok</td></tr>
+  <tr><th>Önerilerim kaynağı</th><th class="s">Ortalama (100 okur)</th><th class="s">p95</th><th class="s">En kötü</th><th class="s">Demo okur</th><th>Plan</th></tr>
+  <tr><td><code>oneri_view</code> (anlık hesap)</td><td class="s">1,137 ms</td><td class="s">3,195 ms</td><td class="s">5,459 ms</td><td class="s">1,94 ms</td><td>yukarıdaki çok adımlı plan</td></tr>
+  <tr><td><code>oneri_mv</code></td><td class="s">0,042 ms</td><td class="s">0,085 ms</td><td class="s">0,347 ms</td><td class="s">0,03 ms</td><td>20 satırlık index-only scan, sıralama yok</td></tr>
 </table>
-<p>MV okuma tarafında <b>~270 kat</b> hızlı. Bedeli tazelik ve yenileme maliyeti: 5.000 okurluk ölçümde tam yenileme 24 saniye sürdü, MV 68 MB tuttu. İlk sürüm okur başına tüm önerileri saklıyordu (2,6 M satır, 273 MB, 38,5 s); okur başına ilk 100 ile sınırlamak boyutu 4 kat küçülttü, yenilemeyi %38 kısalttı, kullanıcının gördüğü sonucu değiştirmedi. Tazelik sorunu Bölüm 5.11'deki worker ile çözüldü.</p>
+<p class="kucuk">100 rastgele okur için her sorgu bir kez ısınma, bir kez <code>EXPLAIN ANALYZE</code> ile ölçüldü. En çok kitap beğenen okurda (54 beğeni) view 15,9 ms sürüyor; bu okurda benzer okurların beğenileri <code>review</code> indeksinin tamamı taranarak bulunuyor.</p>
+<p>MV okuma tarafında ortalamada <b>~27 kat</b> hızlı; en çok beğenen okurda view 15,9 ms'ye çıkarken MV yine 20 satırlık bir indeks okuması. View'ın kendisi de hızlı olduğu için mutlak kazanç küçük (okur başına ~1 ms); MV'nin asıl katkısı süreyi okurun etkinliğinden bağımsız ve sabit tutması. Bedeli tazelik ve yenileme maliyeti. Mevcut veriyle (6.000 okur) tam yenileme üç ölçümün medyanında <b>7,7 saniye</b> sürüyor; MV 338.791 satır (4.144 okurun önerisi var, okur başına en fazla 100) ve indeksleriyle <b>47 MB</b> (tablo 17 MB). Geliştirme sırasında sentetik veriyle yapılan ilk denemede MV okur başına tüm önerileri saklıyordu; okur başına ilk 100 ile sınırlamak boyutu ~4 kat küçülttü, yenilemeyi %38 kısalttı, kullanıcının gördüğü sonucu değiştirmedi. Tazelik sorunu Bölüm 5.11'deki worker ile çözüldü.</p>
 
 <h2>5.10 Transaction yönetimi</h2>
 <p>Birden çok tabloyu değiştiren üç senaryonun her biri tek bir <code>BEGIN … COMMIT</code> bloğudur (<code>src/Services/Reading/Islemler/OkumaIslemleri.cs</code>). Herhangi bir adım hata verirse COMMIT'e ulaşılmaz; transaction nesnesi dispose edilirken <code>ROLLBACK</code> çalışır. Servisin bilerek durdurduğu durumlar (kitap yok → 404, kitap zaten listede → 409) da aynı yoldan geri alınır. Ortalama puanı trigger aynı transaction içinde hesapladığı için ROLLBACK onu da geri alır.</p>
@@ -601,6 +606,7 @@ DELETE FROM review WHERE review_id = :id;                          -- adım: rev
 INSERT INTO olay_kutusu (…);                                       -- reading.review.deleted (silenYoneticiId ile)
 SELECT ortalama_puan FROM kitap WHERE kitap_id = :kitap;           -- adım: ortalama
 COMMIT;</pre>
+<p><code>review_begeni → review</code> FK'si <code>ON DELETE CASCADE</code> olduğu için beğeniler review silinince zaten silinirdi. Beğenileri yine de ayrı bir adımda silmenin iki nedeni var: silinen beğeni sayısı moderasyon yanıtında döndürülüyor, ve bu adım ROLLBACK testlerinde ayrı bir hata noktası oluyor (beğeniler silindikten sonra hata çıkarsa beğeniler de geri gelmeli).</p>
 <h3>Senaryo 3: Listeye ekle</h3>
 <pre>BEGIN;
 SELECT 1 FROM okuma_listesi WHERE liste_id = :liste AND kullanici_id = :me FOR UPDATE;   -- sahibi değilse 404
@@ -692,22 +698,23 @@ COMMIT;</pre>
 <ul>
   <li><b>Model:</b> EER modeli 10 varlık ve 12 ilişkiyle EER'in temel yapılarını içeriyor: ayrık ve tam özelleşme, özyinelemeli ilişki, zayıf varlık, türetilmiş nitelik. Model 17 iş tablosuna eşlendi; bütün tablolar BCNF'de. Tek bilinçli fazlalık olan ortalama puan trigger ile tutarlı tutuluyor.</li>
   <li><b>Veritabanı içinde tanımlı kurallar:</b> İş kuralları veritabanı düzeyinde de tanımlandı: CHECK / UNIQUE / ertelenebilir kısıtlar, iş mantığına göre seçilmiş FK silme kuralları, sütun düzeyinde yetkili iki rol ve trigger'lar.</li>
-  <li><b>Veri ve performans:</b> Ana işlem tablosu 280 bin satırla toplu olarak yüklendi. İndekslerin etkisi Execution Plan karşılaştırmasıyla ölçüldü: kitap başına sorgularda 235–337 kata varan hızlanma görüldü. Sorgu yeniden yazımı ile indeks birlikte bir sayfayı 2 dakikadan 0,06 saniyeye indirdi.</li>
-  <li><b>Öneri:</b> Öneri sistemi pencere fonksiyonlu ve öz-birleşimli bir view ile yazıldı. Materialized view okumayı ~270 kat hızlandırdı.</li>
+  <li><b>Veri ve performans:</b> Ana işlem tablosu 280 bin satırla toplu olarak yüklendi. İndekslerin etkisi Execution Plan karşılaştırmasıyla ölçüldü: kitap ve review başına sorgularda 170–415 kata varan hızlanma görüldü. Sorgu yeniden yazımı ile indeks birlikte bir sayfayı 2 dakikadan 0,06 saniyeye indirdi.</li>
+  <li><b>Öneri:</b> Öneri sistemi pencere fonksiyonlu ve öz-birleşimli bir view ile yazıldı. Materialized view okumayı ortalamada ~27 kat hızlandırdı ve süreyi okurun etkinliğinden bağımsız hale getirdi.</li>
   <li><b>Transaction:</b> Rapordaki üç senaryo, her adıma hata enjekte eden otomatik testlerle doğrulandı.</li>
 </ul>
 <h3>Öğrenilenler</h3>
 <ul>
   <li><b>İndeks, sorgu tasarımının yerini tutmuyor.</b> Kitap Ara örneğinde ilişkili alt sorgu indekssiz 2 dakika sürdü; doğru yazılmış sorgu indekssiz bile 0,23 saniyeye indi.</li>
-  <li><b>Plan okumak tahminden iyidir.</b> <code>review_begeni(review_id)</code> indeksinin eksikliği ancak uçtan uca denemede, planda 189 kez tekrarlanan sıralı taramayı görünce fark edildi.</li>
+  <li><b>Plan okumak tahminden iyidir.</b> <code>review_begeni(review_id)</code> indeksinin eksikliği ancak uçtan uca denemede, planda popüler kitabın her review'u için tekrarlanan sıralı taramayı görünce fark edildi.</li>
   <li><b>View yazım biçimi performansı belirler.</b> CTE ile yazılan öneri view'ı koşulu iç sorgulara indirmediği için her çağrıda tüm okurları hesaplıyordu.</li>
   <li><b>Ortak veritabanı, kuralların veritabanında olmasını zorunlu kılar.</b> Dört servisin aynı veritabanını paylaştığı bir mimaride tutarlılığı ancak veritabanındaki kısıtlar, trigger'lar ve transaction'lar garanti edebiliyor.</li>
 </ul>
 <h3>Sınırlamalar ve geliştirme önerileri</h3>
 <ul>
   <li>İçerik araması (<code>ILIKE '%…%'</code>) B-tree indeksi kullanamıyor. <code>pg_trgm</code> uzantısıyla bir GIN trigram indeksi önerilir.</li>
-  <li>Tür raporu tüm zamanlarda ~0,4 s sürüyor. Veri büyüdükçe gecelik yenilenen bir materialized view önerilir.</li>
+  <li>Tür raporu tüm zamanlarda ~0,6 s sürüyor. Veri büyüdükçe gecelik yenilenen bir materialized view önerilir.</li>
   <li>Öneri MV'sinin tam yenilemesi okur sayısıyla büyüyor. Yalnızca değişen okurları yeniden hesaplayan artımlı bir tablo ileride gerekebilir.</li>
+  <li>Kitabın en az bir yazarı ve türü olması kuralı yalnızca uygulama katmanında sağlanıyor. Özelleşmedeki gibi <code>kitap</code>, <code>kitap_yazar</code> ve <code>kitap_tur</code> üzerinde ertelenmiş bir constraint trigger ile veritabanına da taşınabilir.</li>
   <li>Moderasyonla silinen review'lar için ayrı bir denetim (audit) tablosu yok. Silen yöneticinin kimliği yalnızca olay kaydında tutuluyor.</li>
   <li>Servisler veritabanına şu an tablo sahibi kullanıcıyla bağlanıyor. Üretimde her servisin <code>rol_okuyucu</code> / <code>rol_admin</code> verilmiş ayrı bir kullanıcıyla bağlanması önerilir.</li>
 </ul>
@@ -741,12 +748,14 @@ COMMIT;</pre>
 </table>
 
 <h1 style="break-before:auto; margin-top:16pt">Ek B. Çalıştırma</h1>
-<p>Kaynak kod: <a href="https://github.com/EmineBetulOnal/Okuma-Listem">https://github.com/EmineBetulOnal/Okuma-Listem</a>. Gereken tek şey Docker Desktop (ve depoyu indirmek için Git). Depo klasöründe:</p>
-<pre>git clone https://github.com/EmineBetulOnal/Okuma-Listem.git && cd Okuma-Listem
-docker compose -f deploy/docker-compose.yml up --build        # tüm sistem: http://localhost:3000
+<p>Kaynak kod: <a href="https://github.com/EmineBetulOnal/Okuma-Listem">https://github.com/EmineBetulOnal/Okuma-Listem</a>. Sistemi çalıştırmak için Git ve Docker Desktop yeterli; testleri çalıştırmak için ayrıca <b>.NET 10 SDK</b> gerekir (testler PostgreSQL ve RabbitMQ container'larını Docker üzerinden kendileri başlatır). Önce depo indirilir:</p>
+<pre>git clone https://github.com/EmineBetulOnal/Okuma-Listem.git
+cd Okuma-Listem</pre>
+<p>Sonraki komutlar depo klasöründe çalıştırılır:</p>
+<pre>docker compose -f deploy/docker-compose.yml up --build        # tüm sistem: http://localhost:3000
 docker compose -f deploy/docker-compose.yml run --rm seed     # sentetik veri (~40 sn)
 docker compose -f deploy/docker-compose.yml exec postgres psql -U okuma -d okuma_listem   # psql
-dotnet test --solution OkumaListem.slnx                       # testler (gerçek PostgreSQL ile)</pre>
+dotnet test --solution OkumaListem.slnx                       # testler (.NET 10 SDK gerekir)</pre>
 <p>Seed hesapları: okuyucu <code>okur</code> / <code>okuma123</code>; yönetici <code>admin</code> / <code>admin12345</code> (yalnızca yerel geliştirme ortamı için). Ayrıntılı geliştirici belgeleri: <code>docs/</code> klasörü (mimari ve iş planı, transaction senaryoları, olaylar, sosyal servis, istatistik raporları, Kubernetes) ve <code>db/analysis/</code> (indeks ve öneri ölçümleri).</p>
 
 </main>

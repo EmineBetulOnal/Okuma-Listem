@@ -71,6 +71,12 @@ public static class YonetimEndpoints
         var baslik = Oturum.Bosa(i.Baslik);
         if (baslik is null)
             return (null, "Kitap başlığı zorunlu.");
+        // YAZDI ve TÜRÜ ilişkilerinde kitabın tam katılımı: her kitabın en az bir yazarı ve türü olur.
+        // Veritabanında trigger yok; kural burada, kitap ve bağlantıları tek transaction'da yazılır.
+        if (i.YazarIdler is not { Length: > 0 })
+            return (null, "Kitabın en az bir yazarı olmalı.");
+        if (i.TurIdler is not { Length: > 0 })
+            return (null, "Kitabın en az bir türü olmalı.");
         var isbn = Oturum.Bosa(i.Isbn)?.Replace("-", "").Replace(" ", "").ToUpperInvariant();
         return (i with
         {
