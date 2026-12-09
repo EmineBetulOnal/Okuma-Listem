@@ -273,7 +273,7 @@ public sealed class SosyalSorgular(Db db, TimeProvider zaman)
         var (reviewSayisi, ortalama) = await conn.QuerySingleAsync<(int, decimal?)>(
             "SELECT count(*)::int, round(avg(puan), 2) FROM review WHERE kullanici_id = @id", new { id });
 
-        // Yıllık ilerleme (bkz. OKUMA-MODULU-REHBERI §8): bitirilen kitaplar, bitis_tarihi'nin yılına göre.
+        // Yıllık ilerleme: bitirilen kitaplar, bitis_tarihi'nin yılına göre.
         var (bitirilen, sayfa) = await conn.QuerySingleAsync<(int, int)>(
             """
             SELECT count(*)::int, coalesce(sum(k.sayfa_sayisi), 0)::int
